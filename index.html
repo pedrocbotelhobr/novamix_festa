@@ -3,30 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ferramentas Novamix</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<title>Novamix: monte sua lista</title>
+<meta name="description" content="Ferramentas da Novamix para montar a lista de compras da sua festa, ceia de Natal ou réveillon.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#1f2424;background:#fff}
-.top{background:#ff8101;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:7px}
-main{max-width:960px;margin:auto;padding:32px 16px}
-h1{font:600 52px/1 Fredoka,sans-serif;margin:0 0 6px}h1 i{font-style:normal;color:#ff8101}h1 b{font-weight:600;color:#018380}
-p{color:#5f6666;margin:0 0 28px}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-a{display:block;padding:24px;border-radius:18px;color:#fff;text-decoration:none;min-height:150px}
-a strong{display:block;font-size:24px;font-weight:800;margin-bottom:6px}
-.f{background:#018380}.n{background:#0f3d2b}.r{background:#0a2c4c}
+:root{--o:#ff8101;--t:#018380;--ink:#1f2424;--mute:#5f6666}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
+.top{background:var(--o);color:#fff;text-align:center;font-weight:600;font-size:14px;padding:8px 16px}
+header{text-align:center;padding:40px 16px 8px}
+h1{font:600 clamp(52px,12vw,76px)/1 Fredoka,sans-serif;margin:0}h1 i{font-style:normal;color:var(--o)}h1 b{font-weight:600;color:var(--t)}
+header p{color:var(--mute);margin:12px auto 0;max-width:34ch;font-size:18px}
+nav{max-width:900px;margin:0 auto;padding:32px 16px 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:640px){nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+nav a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;color:var(--ink);text-decoration:none;padding:8px 4px;border-radius:24px}
+nav a:focus-visible{outline:3px solid var(--o);outline-offset:4px}
+.ic{width:100%;max-width:150px;aspect-ratio:1;border-radius:28%;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.14);transition:transform .15s}
+nav a:hover .ic{transform:translateY(-4px)}
+.ic svg{width:62%;height:62%}
+.f .ic{background:var(--t)}.n .ic{background:#0f3d2b}.r .ic{background:#0a2c4c}
+nav strong{font-weight:800;font-size:clamp(15px,3.6vw,19px);line-height:1.2}
+nav span{font-size:14px;color:var(--mute);line-height:1.35}
+@media(max-width:640px){nav span{display:none}}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:0 16px 32px}
+footer a{color:var(--t);font-weight:600}
+@media (prefers-reduced-motion:reduce){.ic{transition:none}}
 </style>
 </head>
 <body>
 <div class="top">Novamix, onde tem tudo o que sua festa precisa!</div>
-<main>
-<h1><i>nova</i><b>mix</b></h1>
-<p>Monte a lista de compras da sua comemoração.</p>
+<header>
+  <h1><i>nova</i><b>mix</b></h1>
+  <p>Escolha a comemoração e monte sua lista de compras em 1 minuto.</p>
+</header>
 <nav>
-  <a class="f" href="festas/"><strong>Festas</strong>Aniversários, chás, batizados, casamentos e churrasco.</a>
-  <a class="n" href="natal/"><strong>Ceia de Natal</strong>Tudo para a ceia na sua casa.</a>
-  <a class="r" href="reveillon/"><strong>Réveillon em casa</strong>Tudo para a virada na sua casa.</a>
+  <a class="f" href="festas/">
+    <div class="ic"><svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M26 46 Q24 54 30 60" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M40 44 Q42 52 37 60" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="25" cy="27" rx="13" ry="16" fill="#ff8101"/><path d="M23 43h4l-2 3z" fill="#ff8101"/>
+      <ellipse cx="41" cy="25" rx="12" ry="15" fill="#fff"/><path d="M39 40h4l-2 3z" fill="#fff"/>
+      <ellipse cx="20" cy="21" rx="3" ry="5" fill="#fff" opacity=".5"/>
+    </svg></div>
+    <strong>Festas</strong><span>Aniversários, chás, batizados, casamentos e churrasco</span>
+  </a>
+  <a class="n" href="natal/">
+    <div class="ic"><svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 6 L46 26 H38 L50 42 H40 L52 54 H12 L24 42 H14 L26 26 H18 Z" fill="#2f8f5b"/>
+      <rect x="28" y="54" width="8" height="6" rx="1" fill="#c9973a"/>
+      <circle cx="32" cy="8" r="4" fill="#f0c25e"/>
+      <circle cx="27" cy="32" r="3" fill="#e2263f"/><circle cx="39" cy="38" r="3" fill="#f0c25e"/><circle cx="24" cy="48" r="3" fill="#fff"/><circle cx="41" cy="49" r="3" fill="#e2263f"/>
+    </svg></div>
+    <strong>Ceia de Natal</strong><span>Tudo para a ceia na sua casa</span>
+  </a>
+  <a class="r" href="reveillon/">
+    <div class="ic"><svg viewBox="0 0 64 64" aria-hidden="true">
+      <g stroke="#f1cf73" stroke-width="3" stroke-linecap="round">
+        <line x1="32" y1="4" x2="32" y2="14"/><line x1="32" y1="40" x2="32" y2="50"/><line x1="14" y1="27" x2="4" y2="27"/><line x1="50" y1="27" x2="60" y2="27"/>
+        <line x1="19" y1="14" x2="12" y2="7"/><line x1="45" y1="14" x2="52" y2="7"/><line x1="19" y1="40" x2="12" y2="47"/><line x1="45" y1="40" x2="52" y2="47"/>
+      </g>
+      <circle cx="32" cy="27" r="6" fill="#fff"/>
+      <g fill="#fff"><circle cx="10" cy="56" r="2"/><circle cx="54" cy="58" r="1.6"/><circle cx="32" cy="59" r="1.8"/></g>
+    </svg></div>
+    <strong>Réveillon em casa</strong><span>Tudo para a virada na sua casa</span>
+  </a>
 </nav>
-</main>
+<footer>Quantidades de referência. Compre em <a href="https://www.lojanovamix.com.br">lojanovamix.com.br</a> ou pelo WhatsApp (22) 99213-6767.</footer>
 </body>
 </html>
