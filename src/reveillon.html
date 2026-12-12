@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
 h1,h2,h3{margin:0}
 button,input,select{font:inherit;font-size:16px}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /*@@CSS@@*/
 </style>
@@ -48,7 +48,7 @@ header .s{animation:tw 3s ease-in-out infinite}
   <div class="w">
     <div>
       <h1>Réveillon<br><em id="ano">em casa</em></h1>
-      <p>Vai receber a virada na sua casa? Diga quantas pessoas vêm e veja tudo o que comprar na Novamix.</p>
+      <p>Vai receber a virada na sua casa? Escolha as receitas, veja o modo de preparo e tudo o que comprar na Novamix.</p>
     </div>
     <a class="brand" href="https://www.lojanovamix.com.br" aria-label="Loja Novamix"><i>nova</i><b>mix</b></a>
   </div>
@@ -71,10 +71,20 @@ header .s{animation:tw 3s ease-in-out infinite}
     <legend>O que entra na lista</legend>
     <div class="chips" id="cats"></div>
   </fieldset>
+  <fieldset class="modo">
+    <legend>Comida</legend>
+    <div class="seg">
+      <label><input type="radio" name="modo" value="casa" checked>Fazer as receitas</label>
+      <label><input type="radio" name="modo" value="pronto">Comprar pronto</label>
+    </div>
+  </fieldset>
+  <p class="hint so-casa">Escolha as receitas da virada. As porções são divididas entre as que você marcar.</p>
+  <div id="cursos"></div>
 </form>
 
 <section id="out" aria-live="polite">
   <h2 id="tit">Sua virada</h2>
+  <div id="ban"></div>
   <div class="sum" id="sum"></div>
   <div class="acts">
     <button type="button" class="p" id="pdf">Baixar PDF</button>
@@ -82,7 +92,8 @@ header .s{animation:tw 3s ease-in-out infinite}
     <a id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
     <button type="button" id="rst">Voltar ao sugerido</button>
   </div>
-  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Crianças contam como meia porção na comida. Desmarque o que não vai comprar e ajuste no − e +.</p>
+  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Crianças contam como meia porção na comida. Toque numa receita para ver os ingredientes e o modo de preparo. Na lista, desmarque o que já tem e ajuste no − e +.</p>
+  <div id="menu"></div>
   <div id="list"></div>
 </section>
 </main>
@@ -101,24 +112,38 @@ const CATS=[['sim','Simpatias da virada'],['pet','Petiscos e frios'],['pra','Pra
 $('cats').innerHTML=CATS.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
 const chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.value);
 
+const E=v=>v.A+0.5*v.C;
+const CURSOS=[
+  {id:'pv',n:'Prato da virada',cat:'pra',split:'share',recs:['lombo','lentilha','bacalhoada'],def:['lombo','lentilha'],need:v=>E(v)*M},
+  {id:'ac',n:'Acompanhamentos',cat:'pra',split:'share',recs:['arroz_grega','farofa_festa','salpicao'],def:['arroz_grega','farofa_festa'],need:v=>E(v)*M},
+  {id:'so',n:'Sobremesas',cat:'doc',split:'share',recs:['mousse','pudim','pave'],def:['mousse','pudim'],need:v=>E(v)*M}
+];
 Lista({
-  key:'novamixReveillon1',cats:CATS,qtyInputs:'#adu,#cri,#hor',
+  key:'novamixReveillon2',cats:CATS,cursos:CURSOS,qtyInputs:'#adu,#cri,#hor,.step',
   read:()=>({A:Math.max(0,Math.min(300,parseInt($('adu').value)||0)),C:Math.max(0,Math.min(300,parseInt($('cri').value)||0)),h:+$('hor').value,on:chk('cats')}),
-  save:v=>v,
   restore:s=>{if(s.A!=null)$('adu').value=s.A;if(s.C!=null)$('cri').value=s.C;if(s.h)$('hor').value=s.h;
     if(s.on)document.querySelectorAll('#cats input').forEach(i=>i.checked=s.on.includes(i.value))},
   title:v=>`Virada para ${v.A+v.C} pessoas`,
-  pdfTitle:()=>`Lista de compras: Réveillon ${ANO}`,
-  sub:v=>`${v.A} adultos · ${v.C} crianças · ${v.h} horas de festa`,
+  pdfTitle:()=>`Réveillon ${ANO}: cardápio e lista de compras`,
+  sub:v=>`Para ${v.A+v.C} pessoas: ${v.A} adultos e ${v.C} crianças · ${v.h} horas de festa`,
+  banquete:(v,plano,at)=>{
+    const L=[];
+    if(v.on.includes('sim'))L.push(['Simpatias',jn(at.filter(i=>i.c==='sim').map(i=>minus(i.n)))]);
+    if(v.on.includes('pet'))L.push(['Petiscos',jn(at.filter(i=>i.c==='pet').map(i=>minus(i.n)))]);
+    if(v.modo==='casa')L.push(...linhasCardapio(plano));
+    else{L.push(['Prato da virada',resumoItens(at,'pra',i=>i.u==='kg')]);L.push(['Sobremesa',resumoItens(at,'doc',i=>i.id==='doc.sob')])}
+    if(v.on.includes('beb'))L.push(['Para beber',resumoItens(at,'beb',i=>i.id!=='beb.gel')]);
+    return L.filter(l=>l[1]);
+  },
   fname:()=>`Lista Novamix Reveillon ${ANO}.pdf`,
   cards:(v,at)=>{const esp=at.find(i=>i.id==='beb.esp'),uva=at.find(i=>i.id==='sim.uva');
     return [[v.A+v.C,'pessoas'],[v.h+' h','de festa'],[esp?esp.q:'—','espumantes'],[at.length,'itens na lista']]},
   calc:v=>{
-    const {A,C,h}=v,P=A+C,E=A+0.5*C,f=0.4+0.1*h,L=itens(),a=L.add,on=k=>v.on.includes(k);
+    const {A,C,h}=v,P=A+C,E=A+0.5*C,f=0.4+0.1*h,L=itens(),a=L.add,on=k=>v.on.includes(k),casa=v.modo==='casa';
     if(!P)return L;
     if(on('sim')){
       a('sim','uva','Uvas',half(P*0.07*M),'kg',{st:0.5,d:'12 uvas por pessoa na meia-noite'});
-      a('sim','len','Lentilha 500 g',ce(E/10),'pct',{d:'Para a lentilha da sorte'});
+      if(!(casa&&on('pra')&&v.rec.includes('lentilha')))a('sim','len','Lentilha 500 g',ce(E/10),'pct',{d:'Para a lentilha da sorte'});
       a('sim','rom','Romã',ce(P/4),'un.');
       a('sim','lou','Folhas de louro',1,'pct');
     }
@@ -126,29 +151,29 @@ Lista({
       a('pet','que','Queijos variados',half((A*0.08+C*0.04)*f*M),'kg',{st:0.5});
       a('pet','fri','Frios (salame, presunto, peito de peru)',half(A*0.07*f*M),'kg',{st:0.5});
       a('pet','tor','Torradas',ce(E/8*f),'pct');
-      a('pet','pat','Patês e antepastos',ce(E/10),'potes');
-      a('pet','azt','Azeitonas 500 g',ce(E/15),'potes');
+      a('pet','pat','Patês e antepastos',ce(E/10),'pote');
+      a('pet','azt','Azeitonas 500 g',ce(E/15),'pote');
       a('pet','cas','Castanhas e amendoim 500 g',pac(P*40*f*M,500),'pct');
       a('pet','chi','Batata chips',ce(E/6*f),'pct');
     }
-    if(on('pra')){
+    if(!casa&&on('pra')){
       a('pra','lom','Lombo ou pernil suíno',half(E*0.3*M),'kg',{st:0.5,d:'O porco é tradição: fuça para a frente'});
       a('pra','arr','Arroz 1 kg',pac(E*0.07*M,1),'pct');
       a('pra','far','Farofa pronta 500 g',pac(E*40*M,500),'pct');
     }
     if(on('doc')){
-      a('doc','sob','Pavê ou mousse',half(E*0.12*M),'kg',{st:0.5});
-      a('doc','pes','Pêssego em calda',ce(E/8),'latas');
-      a('doc','bom','Caixa de bombons',ce(E/6),'caixas');
-      a('doc','sor','Sorvete 2 L',ce(E/10),'potes');
+      if(!casa)a('doc','sob','Pavê ou mousse',half(E*0.12*M),'kg',{st:0.5});
+      a('doc','pes','Pêssego em calda',ce(E/8),'lata');
+      a('doc','bom','Caixa de bombons',ce(E/6),'caixa');
+      a('doc','sor','Sorvete 2 L',ce(E/10),'pote');
       a('doc','fru','Frutas frescas para a mesa',half(P*0.15),'kg',{st:0.5,d:'Abacaxi, manga, morango'});
     }
     if(on('beb')){
-      if(A>0)a('beb','esp','Espumante 750 ml',ce(A/2*M),'garrafas',{d:'Brinde da meia-noite e a noite toda'});
-      if(A>0)a('beb','cer','Cerveja lata 350 ml',pac(A*4*f*M,12),'fardo de 12',{s:12,l:'latas',d:'Ajuste conforme quantos adultos bebem'});
-      a('beb','ref','Refrigerante 2 L',ce((A*0.3+C*0.5)*f*M/2),'garrafas');
-      if(C>0)a('beb','sid','Sidra ou espumante sem álcool',ce(C/3),'garrafas',{d:'Para o brinde das crianças'});
-      a('beb','agu','Água mineral 1,5 L',ce(P*0.4*f/1.5),'garrafas');
+      if(A>0)a('beb','esp','Espumante 750 ml',ce(A/2*M),'garrafa',{d:'Brinde da meia-noite e a noite toda'});
+      if(A>0)a('beb','cer','Cerveja lata 350 ml',pac(A*4*f*M,12),'fardo de 12',{s:12,l:'lata',d:'Ajuste conforme quantos adultos bebem'});
+      a('beb','ref','Refrigerante 2 L',ce((A*0.3+C*0.5)*f*M/2),'garrafa');
+      if(C>0)a('beb','sid','Sidra ou espumante sem álcool',ce(C/3),'garrafa',{d:'Para o brinde das crianças'});
+      a('beb','agu','Água mineral 1,5 L',ce(P*0.4*f/1.5),'garrafa');
       a('beb','gel','Gelo',up(P*f,5),'kg',{st:5});
     }
     if(on('des')){
@@ -173,6 +198,6 @@ Lista({
 });
 }
 </script>
-<script>const PDFC={brand:'Réveillon em casa · novamix',a:[10,44,76],ah:[241,207,115],b:[10,44,76]};</script>
+<script>const PDFC={brand:'Réveillon em casa · novamix',a:[10,44,76],ah:[241,207,115],b:[10,44,76],soft:[248,244,234]};</script>
 </body>
 </html>
