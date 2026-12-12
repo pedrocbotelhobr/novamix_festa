@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novamix Festas: lista de compras</title>
+<meta name="claude:search" content="Calculadora de festa que gera uma lista de compras. A pessoa escolhe o tipo de festa, o número de crianças e adultos e a duração, e recebe as quantidades de decoração, descartáveis, salgados, doces, bolo, bebidas e itens de churrasco para comprar na loja, e pode marcar, desmarcar e ajustar cada quantidade. Visual laranja e verde-azulado da marca. Parecido com um planejador de festa ou calculadora de buffet, com botões para copiar ou enviar a lista pelo WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121516);--ink:light-dark(#1f2424,#eef2f1);--soft:light-dark(#fff4e8,#1e2324);--line:light-dark(#f5dcc0,#344041);--berry:light-dark(#01716e,#3cc2bb);--berryBg:#01807c;--sun:#ff8101;--teal:light-dark(#018380,#3cc2bb);--mute:light-dark(#5f6666,#a9b4b3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:7px 16px}
+header{padding:20px 16px 22px;border-bottom:1px solid var(--line)}
+header .w{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
+header h1{font:600 clamp(40px,7vw,58px)/1 Fredoka,"Plus Jakarta Sans",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1 .o{color:var(--sun)}header h1 .t{color:var(--teal)}
+header h1 small{font:800 14px/1 "Plus Jakarta Sans",sans-serif;background:var(--berryBg);color:#fff;padding:7px 12px;border-radius:999px;letter-spacing:.02em}
+header p{margin:0;max-width:52ch;color:var(--mute)}
+</style>
+<div class="top">Novamix, onde tem tudo o que sua festa precisa!</div>
+<header><div class="w">
+  <h1 aria-label="Novamix Festas"><span><span class="o">nova</span><span class="t">mix</span></span><small>festas</small></h1>
+  <p>Conte como vai ser a festa e receba a lista do que comprar: decoração, descartáveis, salgados, doces e bebidas.</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--soft);border-radius:18px;padding:20px;display:grid;gap:16px}
+@media(min-width:861px){form{position:sticky;top:16px}}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+select,input[type=number]{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.step button{width:44px;min-height:44px;border:0;background:none;color:var(--berry);font-size:22px;font-weight:700;cursor:pointer}
+.step input{border:0;text-align:center;min-height:42px;padding:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.chips input{accent-color:var(--berryBg);width:18px;height:18px}
+.chips label:has(input:checked){border-color:var(--sun)}
+.chips label[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:15px;text-align:center;padding:4px}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--berryBg);color:#fff;font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--sun);outline-offset:-3px}
+</style>
+<main>
+<form id="f" autocomplete="off">
+  <label class="f">Tipo de festa
+    <select id="tipo"></select>
+  </label>
+  <div class="row">
+    <label class="f">Crianças
+      <div class="step"><button type="button" data-d="-1" data-t="cri" aria-label="Menos crianças">−</button><input id="cri" type="number" min="0" max="500" value="20" inputmode="numeric"><button type="button" data-d="1" data-t="cri" aria-label="Mais crianças">+</button></div>
+    </label>
+    <label class="f">Adultos
+      <div class="step"><button type="button" data-d="-1" data-t="adu" aria-label="Menos adultos">−</button><input id="adu" type="number" min="0" max="500" value="30" inputmode="numeric"><button type="button" data-d="1" data-t="adu" aria-label="Mais adultos">+</button></div>
+    </label>
+  </div>
+  <label class="f">Duração da festa
+    <select id="hor">
+      <option value="2">2 horas</option><option value="3">3 horas</option><option value="4" selected>4 horas</option><option value="5">5 horas</option><option value="6">6 horas</option><option value="8">8 horas</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>O que entra na lista</legend>
+    <div class="chips" id="cats"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Docinhos</legend>
+    <div class="seg">
+      <label><input type="radio" name="doce" value="pronto" checked>Comprar prontos</label>
+      <label><input type="radio" name="doce" value="casa">Fazer em casa</label>
+    </div>
+  </fieldset>
+</form>
+
+<style>
+#out h2{font-size:clamp(26px,4vw,36px)}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.sum div{background:var(--soft);border-radius:14px;padding:10px 14px;flex:1 1 120px}
+.sum b{display:block;font-size:28px;line-height:1.1;color:var(--berry);font-weight:800}
+.sum span{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--berry);background:none;color:var(--berry);font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+.acts .p{background:var(--berryBg);border-color:var(--berryBg);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:6px 0 20px}
+.cat{margin-bottom:22px}
+.cat h3{font-size:21px;display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--sun);padding-bottom:4px;margin-bottom:4px}
+.cat h3 small{font-weight:600;font-size:13px;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+li>input{width:22px;height:22px;accent-color:var(--berryBg);cursor:pointer;margin:0}
+li .n{font-weight:600;cursor:pointer;display:block}
+li .d{display:block;font-size:13px;color:var(--mute)}
+li .d em{font-style:normal;color:var(--berry);font-weight:700}
+.qty{display:grid;justify-items:center;gap:2px}
+.qs{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.qs button{width:40px;min-height:40px;border:0;background:none;color:var(--berry);font-size:22px;font-weight:700;cursor:pointer}
+.qs button:disabled{opacity:.3;cursor:default}
+.qs b{min-width:44px;text-align:center;font-size:17px}
+.qty small{font-size:12px;color:var(--mute);white-space:nowrap}
+li.off .n,li.off .d,li.off .qty{opacity:.4}
+li.off .n{text-decoration:line-through}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<section id="out" aria-live="polite">
+  <h2 id="tit">Sua lista de compras</h2>
+  <div class="sum" id="sum"></div>
+  <div class="acts">
+    <button type="button" class="p" id="pdf">Baixar PDF</button>
+    <button type="button" id="copy">Copiar lista</button>
+    <a id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    <button type="button" id="rst">Voltar ao sugerido</button>
+  </div>
+  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Desmarque o que não vai comprar e ajuste as quantidades no − e +.</p>
+  <div id="list"></div>
+</section>
+</main>
+<div class="toast" id="toast">Lista copiada</div>
+
+<script>
+{
+const TIPOS={
+  infantil:{n:'Aniversário infantil',dA:5,dC:5,bal:120,vela:1,saq:1},
+  adulto:{n:'Aniversário adulto',dA:5,dC:4,bal:60,vela:1,saq:0},
+  cha:{n:'Chá de bebê / revelação',dA:5,dC:4,bal:90,vela:0,saq:0},
+  batizado:{n:'Batizado / 1ª comunhão',dA:5,dC:4,bal:50,vela:0,saq:1},
+  casamento:{n:'Casamento / noivado',dA:7,dC:5,bal:40,vela:0,saq:0},
+  confra:{n:'Confraternização',dA:4,dC:4,bal:30,vela:0,saq:0,cer:1},
+  churrasco:{n:'Churrasco',dA:2,dC:3,bal:0,vela:0,saq:0,cer:1.8,chu:1,copo:7,sA:4,sC:4}
+};
+TIPOS.adulto.cer=1;TIPOS.casamento.cer=1;
+const CATS=[['chu','Churrasco'],['dec','Decoração'],['des','Descartáveis'],['sal','Salgadinhos'],['doc','Doces e bolo'],['beb','Bebidas'],['lem','Lembrancinhas']];
+const $=id=>document.getElementById(id);
+const ce=Math.ceil, M=1.1;
+const pac=(q,s)=>ce(q/s);
+const up=(q,s)=>ce(q/s)*s;
+const fmt=n=>n.toLocaleString('pt-BR');
+
+$('tipo').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+$('cats').innerHTML=CATS.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+
+let sel={};   // id -> {x:1 desmarcado, q:quantidade ajustada}
+const KEY='novamixFesta2';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
+  if(TIPOS[s.tipo])$('tipo').value=s.tipo;$('cri').value=s.cri;$('adu').value=s.adu;$('hor').value=s.hor;
+  document.querySelectorAll('#cats input').forEach(i=>i.checked=!s.off||!s.off.includes(i.value));
+  const r=document.querySelector(`input[name=doce][value="${s.doce}"]`);if(r)r.checked=true;
+  sel=s.sel||{};
+}}catch(e){}
+
+function read(){
+  const C=Math.max(0,Math.min(500,parseInt($('cri').value)||0));
+  const A=Math.max(0,Math.min(500,parseInt($('adu').value)||0));
+  const h=+$('hor').value;
+  const on=[...document.querySelectorAll('#cats input:checked')].map(i=>i.value);
+  const doce=document.querySelector('input[name=doce]:checked').value;
+  return {tipo:$('tipo').value,C,A,h,on,doce};
+}
+
+// add(categoria, id, nome, qtd sugerida, unidade, {s: itens por embalagem, l: rótulo, d: observação, st: passo})
+function calc(v){
+  const t=TIPOS[v.tipo],{A,C,h}=v,P=A+C,f=0.5+0.125*h;
+  const L=[],add=(c,id,n,q,u,o={})=>{if(q>0)L.push({c,id:c+'.'+id,n,q,u,s:o.s,l:o.l,d:o.d||'',st:o.st||1})};
+  const salg=up((A*(t.sA||13)+C*(t.sC||8))*f*M,25);
+  const doces=up((A*t.dA+C*t.dC)*M,10);
+  const mesas=ce(P/8);
+  if(t.chu&&v.on.includes('chu')){
+    const kg=(A*0.4+C*0.2)*f*M, k=x=>Math.max(0.5,ce(x*2)/2);
+    add('chu','boi','Carne bovina (picanha, alcatra, maminha)',k(kg*0.55),'kg',{st:0.5,d:'400 g de carne no total por adulto e 200 g por criança'});
+    add('chu','lin','Linguiça',k(kg*0.2),'kg',{st:0.5});
+    add('chu','fra','Frango (coxinha da asa, coração)',k(kg*0.25),'kg',{st:0.5});
+    add('chu','pao','Pão de alho',pac(A*1.5+C,5),'pct de 5',{s:5,l:'pães'});
+    add('chu','car','Carvão',pac(kg,5),'saco 5 kg',{s:5,l:'kg de carvão'});
+    add('chu','sal','Sal grosso 1 kg',ce(kg/10),'pct');
+    add('chu','far','Farofa pronta 500 g',ce(P*40/500),'pct');
+    add('chu','esp','Espetos de bambu',pac(P*0.5,50),'pct de 50',{s:50,l:'espetos'});
+    add('chu','ace','Acendedor de churrasqueira',1,'un.');
+    add('chu','alu','Papel alumínio',1,'rolo');
+  }
+  if(v.on.includes('dec')){
+    add('dec','bal','Balões de látex nº 9 (cores do tema)',pac(t.bal+P*1.5,50),'pct de 50',{s:50,l:'balões'});
+    if(t.vela)add('dec','num','Balão metalizado de número',1,'un.',{d:'Com a idade do aniversariante'});
+    add('dec','pai','Painel ou fundo do tema',1,'un.');
+    add('dec','saia','Toalha ou saia para a mesa do bolo',1,'un.');
+    add('dec','cen','Centros de mesa',mesas,'un.',{d:'Um por mesa de convidados'});
+    if(t.vela)add('dec','top','Topo de bolo do tema',1,'un.');
+    if(t.vela)add('dec','vel','Vela de aniversário',1,'un.');
+    add('dec','fit','Fitilho ou fita de cetim',1,'rolo',{d:'Para amarrar os balões'});
+    add('dec','bom','Bomba para encher balão',1,'un.',{d:'Se ainda não tiver'});
+  }
+  if(v.on.includes('des')){
+    add('des','cop','Copos descartáveis 200 ml',pac(P*(t.copo||5)*f*M,50),'pct de 50',{s:50,l:'copos',d:'Cada convidado troca de copo várias vezes'});
+    if(t.chu){
+      add('des','prr','Pratos rasos 21 cm',pac(P*2*M,10),'pct de 10',{s:10,l:'pratos'});
+      add('des','tal','Garfos e facas descartáveis',pac(P*2*M,50),'pct de 50',{s:50,l:'kits'});
+    }
+    add('des','pra','Pratos de sobremesa',pac(P*2*M,10),'pct de 10',{s:10,l:'pratos'});
+    add('des','gar','Garfinhos de sobremesa',pac(P*2*M,50),'pct de 50',{s:50,l:'garfinhos'});
+    add('des','gua','Guardanapos',pac(P*5,50),'pct de 50',{s:50,l:'guardanapos'});
+    if(v.on.includes('doc'))add('des','for','Forminhas para doce nº 4',pac(doces,100),'pct de 100',{s:100,l:'forminhas'});
+    add('des','toa','Toalhas de mesa descartáveis',mesas+2,'un.',{d:'Mesas de convidados mais bolo e salgados'});
+    add('des','ban','Bandejas descartáveis',ce((salg+doces)/80),'un.');
+    if(C>0)add('des','can','Canudos',pac(C*2,100),'pct de 100',{s:100,l:'canudos'});
+    add('des','pal','Palitos para salgado',1,'caixa');
+    add('des','lix','Sacos de lixo 100 L',ce(P/20)+1,'un.');
+  }
+  if(v.on.includes('sal')){
+    add('sal','sal','Salgadinhos sortidos',salg,'un.',{st:25,d:'Coxinha, risole, bolinha de queijo, kibe'});
+  }
+  if(v.on.includes('doc')){
+    if(v.doce==='pronto'){
+      add('doc','doc','Docinhos sortidos',doces,'un.',{st:10,d:'Brigadeiro, beijinho, cajuzinho'});
+    }else{
+      const latas=ce(doces/25);
+      add('doc','lei','Leite condensado 395 g',latas,'latas',{s:25,l:'docinhos (rendimento)'});
+      add('doc','cho','Chocolate em pó 50%',pac(latas*25,200),'pct 200 g');
+      add('doc','cre','Creme de leite 200 g',ce(latas/2),'caixas');
+      add('doc','man','Manteiga sem sal',pac(latas*15,200),'pote 200 g');
+      add('doc','gra','Granulado e confeitos',pac(doces*4,500),'pct 500 g');
+      add('doc','coc','Coco ralado (para beijinho)',pac(latas*20,100),'pct 100 g');
+    }
+    add('doc','bol','Bolo',Math.max(1,ce((A*0.1+C*0.08)*M*2)/2),'kg',{st:0.5,d:'100 g por adulto e 80 g por criança'});
+  }
+  if(v.on.includes('beb')){
+    add('beb','ref','Refrigerante 2 L',ce((A*(t.cer?0.25:0.4)+C*0.3)*f*M/2),'garrafas',{d:t.cer?'Adultos que bebem cerveja tomam menos refrigerante':''});
+    if(C>0)add('beb','suc','Suco 1 L',ce(C*0.3*f*M),'caixas');
+    if(t.cer&&A>0)add('beb','cer','Cerveja lata 350 ml',pac(A*t.cer*f*M/0.35,12),'fardo de 12',{s:12,l:'latas',d:'Ajuste conforme quantos adultos bebem'});
+    add('beb','agu','Água mineral 1,5 L',ce(A*0.3*f*M/1.5),'garrafas');
+    add('beb','gel','Gelo',up(P*(t.cer?1:0.5),5),'kg',{st:5});
+  }
+  if(v.on.includes('lem')&&C>0){
+    const n=ce(C*M);
+    add('lem','saq','Saquinhos surpresa',n,'un.',{d:'Um por criança, com folga'});
+    add('lem','bal','Balas e pirulitos sortidos',up(n*10,50),'un.',{st:50,d:'Uns 10 por saquinho'});
+    if(t.saq)add('lem','lem','Lembrancinhas do tema',n,'un.');
+  }
+  return L;
+}
+
+const num=n=>fmt(Math.round(n*10)/10);
+let cur=[];
+
+function render(){
+  const v=read(),t=TIPOS[v.tipo],P=v.A+v.C;
+  document.querySelector('#cats input[value=chu]').parentElement.hidden=!t.chu;
+  cur=calc(v).map(i=>{const o=sel[i.id]||{};return {...i,sug:i.q,q:o.q??i.q,on:!o.x}});
+  const ativos=cur.filter(i=>i.on);
+  const get=id=>cur.find(i=>i.id===id&&i.on);
+  $('tit').textContent=`${t.n}: sua lista`;
+  $('sum').innerHTML=[[P,'convidados'],[v.h+' h','de festa'],[ativos.length,'itens na lista'],[get('sal.sal')?num(get('sal.sal').q):'—','salgadinhos']]
+    .map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('list').innerHTML=P===0?'<p class="note">Informe pelo menos um convidado.</p>':CATS.map(([k,n])=>{
+    const it=cur.filter(i=>i.c===k);if(!it.length)return '';
+    const on=it.filter(i=>i.on).length;
+    return `<div class="cat"><h3>${n} <small>${on} de ${it.length} itens</small></h3><ul>${it.map(i=>{
+      const d=[i.s?`${num(i.q*i.s)} ${i.l}`:'',i.d,i.q!==i.sug?`<em>sugerido: ${num(i.sug)}</em>`:''].filter(Boolean).join(' · ');
+      return `<li class="${i.on?'':'off'}"><input type="checkbox" id="c-${i.id}" data-id="${i.id}"${i.on?' checked':''}>
+        <label for="c-${i.id}"><span class="n">${i.n}</span>${d?`<span class="d">${d}</span>`:''}</label>
+        <div class="qty"><div class="qs"><button type="button" data-id="${i.id}" data-d="-1" aria-label="Diminuir ${i.n}"${!i.on||i.q<=i.st?' disabled':''}>−</button><b>${num(i.q)}</b><button type="button" data-id="${i.id}" data-d="1" aria-label="Aumentar ${i.n}"${i.on?'':' disabled'}>+</button></div><small>${i.u}</small></div></li>`}).join('')}</ul></div>`;
+  }).join('');
+  const txt=`*Lista de compras – ${t.n}*\n${v.C} crianças, ${v.A} adultos, ${v.h} h\n`+CATS.map(([k,n])=>{
+    const it=ativos.filter(i=>i.c===k);return it.length?`\n*${n}*\n`+it.map(i=>`• ${i.n}: ${num(i.q)} ${i.u}`).join('\n'):''}).join('')+'\n\nNovamix: lojanovamix.com.br';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
+  $('copy').dataset.txt=txt;
+  try{localStorage.setItem(KEY,JSON.stringify({tipo:v.tipo,cri:v.C,adu:v.A,hor:v.h,off:CATS.map(c=>c[0]).filter(c=>!v.on.includes(c)),doce:v.doce,sel}))}catch(e){}
+}
+
+// mudou a festa: recalcula as sugestões, mantém só o que foi desmarcado
+function resetQtd(){for(const k in sel){delete sel[k].q;if(!sel[k].x)delete sel[k]}}
+
+$('f').addEventListener('change',e=>{if(e.target.closest('#cats'))render();else{resetQtd();render()}});
+$('f').addEventListener('input',e=>{if(e.target.type==='number'){resetQtd();render()}});
+$('f').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=$(b.dataset.t);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.d);resetQtd();render()});
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const o=sel[id]||(sel[id]={});if(e.target.checked)delete o.x;else o.x=1;if(!o.x&&o.q==null)delete sel[id];render()});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  const it=cur.find(i=>i.id===b.dataset.id);if(!it)return;
+  const q=Math.max(it.st,Math.round((it.q+ +b.dataset.d*it.st)*10)/10);
+  const o=sel[it.id]||(sel[it.id]={});o.q=q;if(q===it.sug){delete o.q;if(!o.x)delete sel[it.id]}
+  render();
+  const nb=document.querySelector(`button[data-id="${it.id}"][data-d="${b.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus();
+});
+$('rst').addEventListener('click',()=>{sel={};render()});
+const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
+$('pdf').addEventListener('click',async()=>{
+  const b=$('pdf');b.disabled=true;b.textContent='Gerando…';
+  try{
+    const v=read(),t=TIPOS[v.tipo],at=cur.filter(i=>i.on);
+    const groups=CATS.map(([k,n])=>[n,at.filter(i=>i.c===k).map(i=>[i.n,`${num(i.q)} ${i.u}`])]).filter(g=>g[1].length);
+    const blob=await makePdf(`Lista de compras: ${t.n}`,`${v.C} crianças · ${v.A} adultos · ${v.h} horas de festa`,groups);
+    toast(await savePdf(blob,`Lista Novamix ${t.n.replace(/[^\p{L}\p{N} ]/gu,'')}.pdf`));
+  }catch(e){toast('Não foi possível gerar o PDF')}
+  b.disabled=false;b.textContent='Baixar PDF';
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('copy').dataset.txt);toast('Lista copiada')}catch(e){toast('Não deu para copiar aqui')}
+});
+render();
+}
+</script>
+<script>
+const PDFC={brand:'novamix festas',a:[255,129,1],ah:[255,255,255],b:[1,131,128]};
+//@@PDF@@
+</script>
+</body>
+</html>

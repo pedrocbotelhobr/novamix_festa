@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réveillon em casa Novamix</title>
+<meta name="claude:search" content="Calculadora de réveillon em casa que gera a lista de compras da virada. A pessoa informa adultos, crianças e quantas horas dura a festa e recebe as quantidades de simpatias, petiscos, prato da virada, doces, bebidas, descartáveis e decoração branca e dourada, com ajuste de cada item, PDF e envio pelo WhatsApp. Visual azul-mar profundo com fogos de artifício dourados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Fredoka:wght@600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08131f);--ink:light-dark(#0e1b2a,#eef3f8);--soft:light-dark(#f8f4ea,#102236);--line:light-dark(#e8dcc0,#22384f);--acc:#0c3558;--accT:light-dark(#0c3558,#9fd0ff);--hi:#c9a13b;--mute:light-dark(#5a6573,#a7b5c4);--sea:#0a2c4c;--fb:"Manrope",system-ui,sans-serif;--fd:"Cormorant Garamond",Georgia,serif;--fdw:700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--acc:#1d5a8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{margin:0}
+button,input,select{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .w{position:relative;max-width:1240px;margin:auto;padding:46px 16px 34px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+header h1{font:700 clamp(46px,8vw,76px)/.95 var(--fd)}
+header h1 em{font-style:normal;color:#f1cf73}
+header p{margin:10px 0 0;max-width:46ch;color:#cfe0ef}
+@keyframes tw{50%{opacity:.25}}
+header .s{animation:tw 3s ease-in-out infinite}
+@media(max-width:760px){header svg{opacity:.3}}
+</style>
+<header>
+  <svg viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><g id="burst"><g stroke-width="3" stroke-linecap="round">
+      <line x1="0" y1="-14" x2="0" y2="-46"/><line x1="0" y1="14" x2="0" y2="46"/><line x1="-14" y1="0" x2="-46" y2="0"/><line x1="14" y1="0" x2="46" y2="0"/>
+      <line x1="10" y1="10" x2="33" y2="33"/><line x1="-10" y1="-10" x2="-33" y2="-33"/><line x1="10" y1="-10" x2="33" y2="-33"/><line x1="-10" y1="10" x2="-33" y2="33"/></g>
+      <g stroke="none"><circle cx="0" cy="-54" r="3.5"/><circle cx="0" cy="54" r="3.5"/><circle cx="-54" cy="0" r="3.5"/><circle cx="54" cy="0" r="3.5"/><circle cx="39" cy="39" r="3"/><circle cx="-39" cy="-39" r="3"/><circle cx="39" cy="-39" r="3"/><circle cx="-39" cy="39" r="3"/></g></g></defs>
+    <use href="#burst" transform="translate(1010 92) scale(1.25)" stroke="#f1cf73" fill="#f1cf73"/>
+    <use href="#burst" transform="translate(1160 60) scale(.55)" stroke="#fff" fill="#fff"/>
+    <use href="#burst" transform="translate(860 168) scale(.8)" stroke="#e7b84a" fill="#e7b84a"/>
+    <use href="#burst" transform="translate(720 58) scale(.5)" stroke="#9fd0ff" fill="#9fd0ff"/>
+    <g fill="#fff"><circle class="s" cx="610" cy="140" r="2"/><circle class="s" cx="940" cy="230" r="2.5" style="animation-delay:1s"/><circle class="s" cx="1180" cy="50" r="2" style="animation-delay:2s"/><circle class="s" cx="790" cy="232" r="1.6" style="animation-delay:.5s"/><circle class="s" cx="1080" cy="22" r="1.8" style="animation-delay:1.5s"/></g>
+    <path d="M0 252 Q300 236 600 252 T1200 252 V260 H0Z" fill="#0f3a62"/>
+  </svg>
+  <div class="w">
+    <div>
+      <h1>Réveillon<br><em id="ano">em casa</em></h1>
+      <p>Vai receber a virada na sua casa? Diga quantas pessoas vêm e veja tudo o que comprar na Novamix.</p>
+    </div>
+    <a class="brand" href="https://www.lojanovamix.com.br" aria-label="Loja Novamix"><i>nova</i><b>mix</b></a>
+  </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+  <div class="row">
+    <label class="f">Adultos
+      <div class="step"><button type="button" data-d="-1" data-t="adu" aria-label="Menos adultos">−</button><input id="adu" type="number" min="0" max="300" value="15" inputmode="numeric"><button type="button" data-d="1" data-t="adu" aria-label="Mais adultos">+</button></div>
+    </label>
+    <label class="f">Crianças
+      <div class="step"><button type="button" data-d="-1" data-t="cri" aria-label="Menos crianças">−</button><input id="cri" type="number" min="0" max="300" value="4" inputmode="numeric"><button type="button" data-d="1" data-t="cri" aria-label="Mais crianças">+</button></div>
+    </label>
+  </div>
+  <label class="f">Duração da festa
+    <select id="hor"><option value="4">4 horas</option><option value="5">5 horas</option><option value="6" selected>6 horas</option><option value="8">8 horas</option><option value="10">10 horas</option></select>
+  </label>
+  <fieldset>
+    <legend>O que entra na lista</legend>
+    <div class="chips" id="cats"></div>
+  </fieldset>
+</form>
+
+<section id="out" aria-live="polite">
+  <h2 id="tit">Sua virada</h2>
+  <div class="sum" id="sum"></div>
+  <div class="acts">
+    <button type="button" class="p" id="pdf">Baixar PDF</button>
+    <button type="button" id="copy">Copiar lista</button>
+    <a id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    <button type="button" id="rst">Voltar ao sugerido</button>
+  </div>
+  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Crianças contam como meia porção na comida. Desmarque o que não vai comprar e ajuste no − e +.</p>
+  <div id="list"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+//@@PDF@@
+//@@LISTA@@
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const hoje=new Date(),ANO=hoje.getMonth()>=6?hoje.getFullYear()+1:hoje.getFullYear();
+$('ano').textContent=ANO;
+const CATS=[['sim','Simpatias da virada'],['pet','Petiscos e frios'],['pra','Prato da virada'],['doc','Doces e frutas'],['beb','Bebidas'],['des','Descartáveis'],['dec','Decoração branca e dourada']];
+$('cats').innerHTML=CATS.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+const chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.value);
+
+Lista({
+  key:'novamixReveillon1',cats:CATS,qtyInputs:'#adu,#cri,#hor',
+  read:()=>({A:Math.max(0,Math.min(300,parseInt($('adu').value)||0)),C:Math.max(0,Math.min(300,parseInt($('cri').value)||0)),h:+$('hor').value,on:chk('cats')}),
+  save:v=>v,
+  restore:s=>{if(s.A!=null)$('adu').value=s.A;if(s.C!=null)$('cri').value=s.C;if(s.h)$('hor').value=s.h;
+    if(s.on)document.querySelectorAll('#cats input').forEach(i=>i.checked=s.on.includes(i.value))},
+  title:v=>`Virada para ${v.A+v.C} pessoas`,
+  pdfTitle:()=>`Lista de compras: Réveillon ${ANO}`,
+  sub:v=>`${v.A} adultos · ${v.C} crianças · ${v.h} horas de festa`,
+  fname:()=>`Lista Novamix Reveillon ${ANO}.pdf`,
+  cards:(v,at)=>{const esp=at.find(i=>i.id==='beb.esp'),uva=at.find(i=>i.id==='sim.uva');
+    return [[v.A+v.C,'pessoas'],[v.h+' h','de festa'],[esp?esp.q:'—','espumantes'],[at.length,'itens na lista']]},
+  calc:v=>{
+    const {A,C,h}=v,P=A+C,E=A+0.5*C,f=0.4+0.1*h,L=itens(),a=L.add,on=k=>v.on.includes(k);
+    if(!P)return L;
+    if(on('sim')){
+      a('sim','uva','Uvas',half(P*0.07*M),'kg',{st:0.5,d:'12 uvas por pessoa na meia-noite'});
+      a('sim','len','Lentilha 500 g',ce(E/10),'pct',{d:'Para a lentilha da sorte'});
+      a('sim','rom','Romã',ce(P/4),'un.');
+      a('sim','lou','Folhas de louro',1,'pct');
+    }
+    if(on('pet')){
+      a('pet','que','Queijos variados',half((A*0.08+C*0.04)*f*M),'kg',{st:0.5});
+      a('pet','fri','Frios (salame, presunto, peito de peru)',half(A*0.07*f*M),'kg',{st:0.5});
+      a('pet','tor','Torradas',ce(E/8*f),'pct');
+      a('pet','pat','Patês e antepastos',ce(E/10),'potes');
+      a('pet','azt','Azeitonas 500 g',ce(E/15),'potes');
+      a('pet','cas','Castanhas e amendoim 500 g',pac(P*40*f*M,500),'pct');
+      a('pet','chi','Batata chips',ce(E/6*f),'pct');
+    }
+    if(on('pra')){
+      a('pra','lom','Lombo ou pernil suíno',half(E*0.3*M),'kg',{st:0.5,d:'O porco é tradição: fuça para a frente'});
+      a('pra','arr','Arroz 1 kg',pac(E*0.07*M,1),'pct');
+      a('pra','far','Farofa pronta 500 g',pac(E*40*M,500),'pct');
+    }
+    if(on('doc')){
+      a('doc','sob','Pavê ou mousse',half(E*0.12*M),'kg',{st:0.5});
+      a('doc','pes','Pêssego em calda',ce(E/8),'latas');
+      a('doc','bom','Caixa de bombons',ce(E/6),'caixas');
+      a('doc','sor','Sorvete 2 L',ce(E/10),'potes');
+      a('doc','fru','Frutas frescas para a mesa',half(P*0.15),'kg',{st:0.5,d:'Abacaxi, manga, morango'});
+    }
+    if(on('beb')){
+      if(A>0)a('beb','esp','Espumante 750 ml',ce(A/2*M),'garrafas',{d:'Brinde da meia-noite e a noite toda'});
+      if(A>0)a('beb','cer','Cerveja lata 350 ml',pac(A*4*f*M,12),'fardo de 12',{s:12,l:'latas',d:'Ajuste conforme quantos adultos bebem'});
+      a('beb','ref','Refrigerante 2 L',ce((A*0.3+C*0.5)*f*M/2),'garrafas');
+      if(C>0)a('beb','sid','Sidra ou espumante sem álcool',ce(C/3),'garrafas',{d:'Para o brinde das crianças'});
+      a('beb','agu','Água mineral 1,5 L',ce(P*0.4*f/1.5),'garrafas');
+      a('beb','gel','Gelo',up(P*f,5),'kg',{st:5});
+    }
+    if(on('des')){
+      if(A>0)a('des','tac','Taças descartáveis de espumante',pac(A*2*M,10),'pct de 10',{s:10,l:'taças'});
+      a('des','cop','Copos descartáveis 200 ml',pac(P*6*f*M,50),'pct de 50',{s:50,l:'copos'});
+      a('des','pra','Pratos descartáveis',pac(P*2*M,10),'pct de 10',{s:10,l:'pratos'});
+      a('des','tal','Garfos e facas descartáveis',pac(P*2*M,50),'pct de 50',{s:50,l:'kits'});
+      a('des','gua','Guardanapos brancos ou dourados',pac(P*5,50),'pct de 50',{s:50,l:'guardanapos'});
+      a('des','lix','Sacos de lixo 100 L',ce(P/20)+1,'un.');
+    }
+    if(on('dec')){
+      a('dec','bal','Balões brancos e dourados nº 9',pac(P*2+50,50),'pct de 50',{s:50,l:'balões'});
+      a('dec','num',`Balões metalizados ${ANO}`,1,'jogo',{d:'Um balão para cada número'});
+      a('dec','toa','Toalha de mesa branca',ce(P/8)+1,'un.');
+      a('dec','vel','Velas brancas',ce(P/6)+2,'un.');
+      a('dec','lan','Lança-confetes',ce(P/4),'un.',{d:'Para a contagem regressiva'});
+      a('dec','ace','Acessórios de réveillon (tiaras, chapéus, óculos)',P,'un.');
+      a('dec','con','Confete e serpentina',2,'pct');
+    }
+    return L;
+  }
+});
+}
+</script>
+<script>const PDFC={brand:'Réveillon em casa · novamix',a:[10,44,76],ah:[241,207,115],b:[10,44,76]};</script>
+</body>
+</html>

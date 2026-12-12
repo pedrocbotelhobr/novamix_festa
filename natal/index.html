@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ceia de Natal Novamix</title>
+<meta name="claude:search" content="Calculadora da ceia de Natal que gera a lista de compras. A pessoa informa quantos adultos e crianças vão à ceia e escolhe o prato principal, e recebe as quantidades de carnes, acompanhamentos, castanhas, panetones, sobremesas, bebidas, mesa e descartáveis, com ajuste de cada item, PDF e envio pelo WhatsApp. Visual verde-pinheiro com vermelho e dourado e guirlanda de bolas de Natal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fredoka:wght@600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1712);--ink:light-dark(#16241d,#eef4ef);--soft:light-dark(#f1f6f1,#13241c);--line:light-dark(#d6e4d9,#25392e);--acc:#b3122e;--accT:light-dark(#a3102a,#ff7a8c);--hi:#c9973a;--mute:light-dark(#56665c,#a6b8ac);--pine:#0f3d2b;--fb:"Outfit",system-ui,sans-serif;--fd:"DM Serif Display",Georgia,serif;--fdw:400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{margin:0}
+button,input,select{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== Formulário e lista (comum; cores e fontes vêm das variáveis de cada página) ===== */
+main{max-width:1240px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--soft);border-radius:18px;padding:20px;display:grid;gap:16px}
+@media(min-width:861px){form{position:sticky;top:16px}}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+select,input[type=number]{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.step button{width:44px;min-height:44px;border:0;background:none;color:var(--accT);font-size:22px;font-weight:700;cursor:pointer}
+.step input{border:0;text-align:center;min-height:42px;padding:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.chips input{accent-color:var(--acc);width:18px;height:18px}
+.chips label:has(input:checked){border-color:var(--hi)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:15px;text-align:center;padding:4px}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--acc);color:#fff;font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--hi);outline-offset:-3px}
+#out h2{font:var(--fdw) clamp(28px,4.4vw,40px)/1.1 var(--fd)}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.sum div{background:var(--soft);border-radius:14px;padding:10px 14px;flex:1 1 120px}
+.sum b{display:block;font-size:28px;line-height:1.1;color:var(--accT);font-weight:800}
+.sum span{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--accT);background:none;color:var(--accT);font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+.acts .p{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts button:disabled{opacity:.6;cursor:wait}
+.note{font-size:13px;color:var(--mute);margin:6px 0 20px}
+.cat{margin-bottom:22px}
+.cat h3{font:var(--fdw) 22px/1.2 var(--fd);display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--hi);padding-bottom:4px;margin:0 0 4px}
+.cat h3 small{font:600 13px var(--fb);color:var(--mute)}
+#list ul{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+#list li>input{width:22px;height:22px;accent-color:var(--acc);cursor:pointer;margin:0}
+#list .n{font-weight:600;cursor:pointer;display:block}
+#list .d{display:block;font-size:13px;color:var(--mute)}
+#list .d em{font-style:normal;color:var(--accT);font-weight:700}
+.qty{display:grid;justify-items:center;gap:2px}
+.qs{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.qs button{width:40px;min-height:40px;border:0;background:none;color:var(--accT);font-size:22px;font-weight:700;cursor:pointer}
+.qs button:disabled{opacity:.3;cursor:default}
+.qs b{min-width:44px;text-align:center;font-size:17px}
+.qty small{font-size:12px;color:var(--mute);white-space:nowrap}
+#list li.off .n,#list li.off .d,#list li.off .qty{opacity:.4}
+#list li.off .n{text-decoration:line-through}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.brand{display:inline-flex;align-items:center;background:#fff;border-radius:999px;padding:6px 14px;font:600 20px/1 Fredoka,system-ui,sans-serif;text-decoration:none}
+.brand i{font-style:normal;color:#ff8101}.brand b{font-weight:600;color:#018380}
+
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pine);color:#fff;position:relative;overflow:hidden}
+header svg{display:block;width:100%;height:96px}
+header .w{max-width:1240px;margin:auto;padding:4px 16px 30px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+header h1{font:400 clamp(42px,7vw,64px)/1 var(--fd)}
+header h1 em{font-style:normal;color:#f0c25e}
+header p{margin:8px 0 0;max-width:46ch;color:#d5e6db}
+</style>
+<header>
+  <svg viewBox="0 0 1200 96" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path d="M0 14 Q150 54 300 14 T600 14 T900 14 T1200 14" fill="none" stroke="#2f6b4f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M0 14 Q150 54 300 14 T600 14 T900 14 T1200 14" fill="none" stroke="#c9973a" stroke-width="2" stroke-dasharray="2 9"/>
+    <g stroke="#c9973a" stroke-width="1.5">
+      <line x1="75" y1="26" x2="75" y2="52"/><line x1="225" y1="26" x2="225" y2="62"/><line x1="375" y1="26" x2="375" y2="46"/><line x1="525" y1="26" x2="525" y2="66"/>
+      <line x1="675" y1="26" x2="675" y2="50"/><line x1="825" y1="26" x2="825" y2="60"/><line x1="975" y1="26" x2="975" y2="44"/><line x1="1125" y1="26" x2="1125" y2="64"/>
+    </g>
+    <g>
+      <circle cx="75" cy="62" r="11" fill="#b3122e"/><circle cx="225" cy="73" r="12" fill="#f0c25e"/><circle cx="375" cy="56" r="10" fill="#fff"/><circle cx="525" cy="77" r="12" fill="#b3122e"/>
+      <circle cx="675" cy="60" r="11" fill="#f0c25e"/><circle cx="825" cy="71" r="12" fill="#b3122e"/><circle cx="975" cy="54" r="10" fill="#fff"/><circle cx="1125" cy="75" r="12" fill="#f0c25e"/>
+    </g>
+    <g fill="#fff" opacity=".35"><circle cx="71" cy="58" r="3"/><circle cx="221" cy="68" r="3"/><circle cx="521" cy="72" r="3"/><circle cx="671" cy="56" r="3"/><circle cx="821" cy="66" r="3"/><circle cx="1121" cy="70" r="3"/></g>
+  </svg>
+  <div class="w">
+    <div>
+      <h1>Ceia de <em>Natal</em></h1>
+      <p>Vai fazer a ceia na sua casa? Diga quantas pessoas vêm e veja tudo o que comprar na Novamix.</p>
+    </div>
+    <a class="brand" href="https://www.lojanovamix.com.br" aria-label="Loja Novamix"><i>nova</i><b>mix</b></a>
+  </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+  <div class="row">
+    <label class="f">Adultos
+      <div class="step"><button type="button" data-d="-1" data-t="adu" aria-label="Menos adultos">−</button><input id="adu" type="number" min="0" max="200" value="10" inputmode="numeric"><button type="button" data-d="1" data-t="adu" aria-label="Mais adultos">+</button></div>
+    </label>
+    <label class="f">Crianças
+      <div class="step"><button type="button" data-d="-1" data-t="cri" aria-label="Menos crianças">−</button><input id="cri" type="number" min="0" max="200" value="3" inputmode="numeric"><button type="button" data-d="1" data-t="cri" aria-label="Mais crianças">+</button></div>
+    </label>
+  </div>
+  <fieldset>
+    <legend>Prato principal</legend>
+    <div class="chips" id="pratos"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Sobremesa</legend>
+    <div class="seg">
+      <label><input type="radio" name="sob" value="pronta" checked>Comprar pronta</label>
+      <label><input type="radio" name="sob" value="casa">Fazer em casa</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>O que entra na lista</legend>
+    <div class="chips" id="cats"></div>
+  </fieldset>
+</form>
+
+<section id="out" aria-live="polite">
+  <h2 id="tit">Sua ceia</h2>
+  <div class="sum" id="sum"></div>
+  <div class="acts">
+    <button type="button" class="p" id="pdf">Baixar PDF</button>
+    <button type="button" id="copy">Copiar lista</button>
+    <a id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    <button type="button" id="rst">Voltar ao sugerido</button>
+  </div>
+  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Crianças contam como meia porção na comida. Desmarque o que não vai comprar e ajuste no − e +.</p>
+  <div id="list"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== PDF da lista (igual nas três ferramentas; PDFC muda as cores) =====
+let dlP=null;try{if(window.claude&&claude.use)dlP=claude.use('downloads')}catch(e){}
+const loadJs=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
+const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+let jsP=null;const getJs=()=>jsP||(jsP=window.jspdf?Promise.resolve():loadJs(JSPDF));
+setTimeout(()=>getJs().catch(()=>{jsP=null}),1500);
+// groups: [[categoria,[[item,quantidade],...]],...]
+async function makePdf(title,sub,groups){
+  await getJs();
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,m=16;let y=0;
+  const head=()=>{d.setFillColor(...PDFC.a);d.rect(0,0,W,20,'F');d.setTextColor(...PDFC.ah);d.setFont('helvetica','bold');d.setFontSize(17);d.text(PDFC.brand,m,13);d.setFont('helvetica','normal');d.setFontSize(9);d.text('lojanovamix.com.br',W-m,13,{align:'right'});y=31};
+  head();
+  d.setTextColor(25);d.setFont('helvetica','bold');d.setFontSize(16);d.text(title,m,y);y+=6.5;
+  d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(95);d.text(sub,m,y);y+=10;
+  for(const [cat,items] of groups){
+    if(y>255){d.addPage();head()}
+    d.setTextColor(...PDFC.b);d.setFont('helvetica','bold');d.setFontSize(12);d.text(cat,m,y);y+=2;
+    d.setDrawColor(...PDFC.a);d.setLineWidth(.6);d.line(m,y,W-m,y);y+=6;d.setFontSize(10);
+    for(const [n,q] of items){
+      const ls=d.splitTextToSize(n,118);
+      if(y+5*ls.length>282){d.addPage();head()}
+      d.setDrawColor(150);d.setLineWidth(.3);d.rect(m,y-3.2,3.6,3.6);
+      d.setTextColor(30);d.setFont('helvetica','normal');d.text(ls,m+7,y);
+      d.setFont('helvetica','bold');d.text(q,W-m,y,{align:'right'});y+=5.4*ls.length+0.4;
+    }
+    y+=5;
+  }
+  const n=d.getNumberOfPages();
+  for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120);
+    d.text('Quantidades de referência, ajuste conforme seus convidados. Novamix · (22) 99213-6767 · lojanovamix.com.br',m,289);
+    d.text(i+'/'+n,W-m,289,{align:'right'})}
+  return d.output('blob');
+}
+async function savePdf(blob,fname){
+  const dl=dlP?await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),2500))]):null;
+  if(dl){try{await dl.save({filename:fname,data:blob});return 'Pronto, PDF salvo'}catch(e){if(e&&e.code==='declined')return 'Download cancelado';if(e&&e.code==='rate_limited')return 'Aguarde um instante e tente de novo'}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),8000);return 'PDF gerado';
+}
+
+// ===== Motor da lista de compras (comum às ferramentas de datas) =====
+// cfg: key, cats [[id,nome]], read() -> v, calc(v) -> itens, title(v), sub(v), cards(v,ativos) -> [[valor,rótulo]],
+//      save(v) -> objeto, restore(obj), qtyInputs (seletor dos campos que recalculam as quantidades), fname(v), pdfTitle(v)
+function Lista(cfg){
+  const $=id=>document.getElementById(id);
+  const fmt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+  let sel={},cur=[];
+  try{const s=JSON.parse(localStorage.getItem(cfg.key)||'null');if(s){cfg.restore(s.v||{});sel=s.sel||{}}}catch(e){}
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(){
+    const v=cfg.read();
+    cur=cfg.calc(v).map(i=>{const o=sel[i.id]||{};return {...i,sug:i.q,q:o.q??i.q,on:!o.x}});
+    const at=cur.filter(i=>i.on);
+    $('tit').textContent=cfg.title(v);
+    $('sum').innerHTML=cfg.cards(v,at).map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+    $('list').innerHTML=!cur.length?'<p class="note">Informe pelo menos uma pessoa e escolha o que entra na lista.</p>':cfg.cats.map(([k,n])=>{
+      const it=cur.filter(i=>i.c===k);if(!it.length)return '';
+      return `<div class="cat"><h3>${n} <small>${it.filter(i=>i.on).length} de ${it.length} itens</small></h3><ul>${it.map(i=>{
+        const d=[i.s?`${fmt(i.q*i.s)} ${i.l}`:'',i.d,i.q!==i.sug?`<em>sugerido: ${fmt(i.sug)}</em>`:''].filter(Boolean).join(' · ');
+        return `<li class="${i.on?'':'off'}"><input type="checkbox" id="c-${i.id}" data-id="${i.id}"${i.on?' checked':''}>
+          <label for="c-${i.id}"><span class="n">${i.n}</span>${d?`<span class="d">${d}</span>`:''}</label>
+          <div class="qty"><div class="qs"><button type="button" data-id="${i.id}" data-d="-1" aria-label="Diminuir ${i.n}"${!i.on||i.q<=i.st?' disabled':''}>−</button><b>${fmt(i.q)}</b><button type="button" data-id="${i.id}" data-d="1" aria-label="Aumentar ${i.n}"${i.on?'':' disabled'}>+</button></div><small>${i.u}</small></div></li>`}).join('')}</ul></div>`;
+    }).join('');
+    const txt=`*${cfg.pdfTitle(v)}*\n${cfg.sub(v)}\n`+cfg.cats.map(([k,n])=>{const it=at.filter(i=>i.c===k);return it.length?`\n*${n}*\n`+it.map(i=>`• ${i.n}: ${fmt(i.q)} ${i.u}`).join('\n'):''}).join('')+'\n\nNovamix: lojanovamix.com.br';
+    $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
+    $('copy').dataset.txt=txt;
+    try{localStorage.setItem(cfg.key,JSON.stringify({v:cfg.save(v),sel}))}catch(e){}
+  }
+  const resetQtd=()=>{for(const k in sel){delete sel[k].q;if(!sel[k].x)delete sel[k]}};
+  const onForm=e=>{if(e.target.closest(cfg.qtyInputs)){resetQtd()}render()};
+  $('f').addEventListener('change',onForm);
+  $('f').addEventListener('input',e=>{if(e.target.type==='number')onForm(e)});
+  $('f').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=$(b.dataset.t);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.d);resetQtd();render()});
+  $('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const o=sel[id]||(sel[id]={});if(e.target.checked)delete o.x;else o.x=1;if(!o.x&&o.q==null)delete sel[id];render()});
+  $('list').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-d]');if(!b)return;
+    const it=cur.find(i=>i.id===b.dataset.id);if(!it)return;
+    const q=Math.max(it.st,Math.round((it.q+ +b.dataset.d*it.st)*10)/10);
+    const o=sel[it.id]||(sel[it.id]={});o.q=q;if(q===it.sug){delete o.q;if(!o.x)delete sel[it.id]}
+    render();
+    const nb=document.querySelector(`button[data-id="${it.id}"][data-d="${b.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus();
+  });
+  $('rst').addEventListener('click',()=>{sel={};render()});
+  const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
+  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('copy').dataset.txt);toast('Lista copiada')}catch(e){toast('Não deu para copiar aqui')}});
+  $('pdf').addEventListener('click',async()=>{
+    const b=$('pdf'),lb=b.textContent;b.disabled=true;b.textContent='Gerando…';
+    try{
+      const v=cfg.read(),at=cur.filter(i=>i.on);
+      const groups=cfg.cats.map(([k,n])=>[n,at.filter(i=>i.c===k).map(i=>[i.n,`${fmt(i.q)} ${i.u}`])]).filter(g=>g[1].length);
+      toast(await savePdf(await makePdf(cfg.pdfTitle(v),cfg.sub(v),groups),cfg.fname(v)));
+    }catch(e){toast('Não foi possível gerar o PDF')}
+    b.disabled=false;b.textContent=lb;
+  });
+  render();
+  return {render};
+}
+// helpers de cálculo
+const ce=Math.ceil,M=1.1,pac=(q,s)=>ce(q/s),up=(q,s)=>ce(q/s)*s,half=x=>Math.max(0.5,ce(x*2)/2);
+function itens(){const L=[];L.add=(c,id,n,q,u,o={})=>{if(q>0)L.push({c,id:c+'.'+id,n,q,u,s:o.s,l:o.l,d:o.d||'',st:o.st||1})};return L}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRATOS={peru:['Peru',0.45],chester:['Chester',0.4],tender:['Tender',0.25],lombo:['Lombo suíno',0.3],bacalhau:['Bacalhau',0.25]};
+const CATS=[['car','Prato principal'],['aco','Acompanhamentos'],['cas','Castanhas e frutas secas'],['sob','Panetones e sobremesas'],['cho','Chocolates'],['beb','Bebidas'],['mes','Mesa e decoração'],['des','Descartáveis']];
+$('pratos').innerHTML=Object.entries(PRATOS).map(([k,[n]],i)=>`<label><input type="checkbox" value="${k}"${i<2?' checked':''}>${n}</label>`).join('');
+$('cats').innerHTML=CATS.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+const chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.value);
+
+Lista({
+  key:'novamixNatal1',cats:CATS,qtyInputs:'#adu,#cri,#pratos,.seg,.step',
+  read:()=>({A:Math.max(0,Math.min(200,parseInt($('adu').value)||0)),C:Math.max(0,Math.min(200,parseInt($('cri').value)||0)),
+    pr:chk('pratos'),on:chk('cats'),sob:document.querySelector('input[name=sob]:checked').value}),
+  save:v=>v,
+  restore:s=>{if(s.A!=null)$('adu').value=s.A;if(s.C!=null)$('cri').value=s.C;
+    if(s.pr)document.querySelectorAll('#pratos input').forEach(i=>i.checked=s.pr.includes(i.value));
+    if(s.on)document.querySelectorAll('#cats input').forEach(i=>i.checked=s.on.includes(i.value));
+    const r=document.querySelector(`input[name=sob][value="${s.sob}"]`);if(r)r.checked=true},
+  title:v=>`Ceia para ${v.A+v.C} pessoas`,
+  pdfTitle:()=>'Lista de compras: Ceia de Natal',
+  sub:v=>`${v.A} adultos · ${v.C} crianças`,
+  fname:()=>'Lista Novamix Ceia de Natal.pdf',
+  cards:(v,at)=>{const kg=at.filter(i=>i.c==='car'&&i.u==='kg').reduce((s,i)=>s+i.q,0),esp=at.find(i=>i.id==='beb.esp');
+    return [[v.A+v.C,'pessoas'],[kg?kg.toLocaleString('pt-BR')+' kg':'—','de carnes'],[esp?esp.q:'—','espumantes'],[at.length,'itens na lista']]},
+  calc:v=>{
+    const {A,C}=v,P=A+C,E=A+0.5*C,L=itens(),a=L.add,on=k=>v.on.includes(k);
+    if(!P)return L;
+    if(on('car')&&v.pr.length){
+      const k=v.pr.length>1?0.6:1;
+      v.pr.forEach(p=>{const [n,kgpp]=PRATOS[p];a('car',p,n,half(kgpp*E*M*k),'kg',{st:0.5,d:p==='peru'||p==='chester'?'Peso com osso; 1 ave de 4 a 5 kg serve umas 10 pessoas':''})});
+      a('car','tem','Tempero pronto para carnes e aves',v.pr.length,'pct');
+    }
+    if(on('aco')){
+      a('aco','arr','Arroz 1 kg',pac(E*0.07*M,1),'pct',{d:'Para arroz à grega'});
+      a('aco','pas','Uva-passa 200 g',pac(E*25*M,200),'pct');
+      a('aco','far','Farofa pronta 500 g',pac(E*40*M,500),'pct');
+      a('aco','azt','Azeitonas 500 g',pac(E*25*M,500),'pote');
+      a('aco','mai','Maionese 500 g',pac(E*40*M,500),'pote',{d:'Para o salpicão'});
+      a('aco','bat','Batata palha 500 g',pac(E*25*M,500),'pct');
+      a('aco','mil','Milho verde em lata',ce(E/6),'latas');
+      a('aco','erv','Ervilha em lata',ce(E/6),'latas');
+    }
+    if(on('cas')){
+      a('cas','mix','Mix de castanhas 200 g',pac(A*40*M,200),'pct');
+      a('cas','noz','Nozes 200 g',pac(A*15*M,200),'pct');
+      a('cas','dam','Damasco seco 200 g',pac(A*20*M,200),'pct');
+      a('cas','tam','Tâmaras 200 g',pac(A*15*M,200),'pct');
+    }
+    if(on('sob')){
+      a('sob','pan','Panetone 500 g',ce(E/6),'un.');
+      a('sob','cht','Chocotone 500 g',ce(E/8),'un.');
+      if(v.sob==='pronta'){
+        a('sob','tor','Torta ou pavê pronto',half(E*0.12*M),'kg',{st:0.5,d:'Cerca de 120 g por pessoa'});
+      }else{
+        const r=ce(E/10);
+        a('sob','lc','Leite condensado 395 g',r*2+ce(E/12),'latas',{d:`Pavê (${r} receita${r>1?'s':''}) e rabanada`});
+        a('sob','cl','Creme de leite 200 g',r*2,'caixas');
+        a('sob','bis','Biscoito champanhe 150 g',r,'pct');
+        a('sob','cac','Chocolate em pó 50% 200 g',ce(r/2),'pct');
+        a('sob','pao','Pão francês amanhecido (rabanada)',ce(E/2),'un.');
+        a('sob','lei','Leite 1 L',ce(E/12),'caixas');
+        a('sob','can','Açúcar e canela em pó',1,'kit');
+      }
+    }
+    if(on('cho')){
+      a('cho','bom','Caixa de bombons',ce(E/5),'caixas');
+      a('cho','bar','Chocolate em barra para presentear',C,'un.',{d:'Um por criança'});
+    }
+    if(on('beb')){
+      a('beb','esp','Espumante 750 ml',ce(A/3*M),'garrafas',{d:'Inclui o brinde da meia-noite'});
+      a('beb','vin','Vinho 750 ml',ce(A/3),'garrafas');
+      a('beb','ref','Refrigerante 2 L',ce((A*0.4+C*0.5)*M/2),'garrafas');
+      if(C>0)a('beb','sid','Sidra ou espumante sem álcool',ce(C/3),'garrafas',{d:'Para o brinde das crianças'});
+      if(C>0)a('beb','suc','Suco 1 L',ce(C*0.3*M),'caixas');
+      a('beb','agu','Água mineral 1,5 L',ce(A*0.3*M/1.5),'garrafas');
+      a('beb','gel','Gelo',up(P*0.5,5),'kg',{st:5});
+    }
+    if(on('mes')){
+      a('mes','toa','Toalha de mesa natalina',ce(P/8),'un.');
+      a('mes','gua','Guardanapos natalinos',pac(P*3,20),'pct de 20',{s:20,l:'guardanapos'});
+      a('mes','vel','Velas decorativas',ce(P/6)+2,'un.');
+      a('mes','cen','Centro de mesa natalino',1,'un.');
+      a('mes','bol','Bolas e enfeites de Natal',1,'kit');
+      a('mes','pis','Pisca-pisca',1,'un.');
+      a('mes','fit','Fita de cetim vermelha ou dourada',1,'rolo');
+    }
+    if(on('des')){
+      a('des','tac','Taças descartáveis',pac(A*2*M,10),'pct de 10',{s:10,l:'taças'});
+      a('des','cop','Copos descartáveis 200 ml',pac(P*4*M,50),'pct de 50',{s:50,l:'copos'});
+      a('des','pra','Pratos de sobremesa',pac(P*2*M,10),'pct de 10',{s:10,l:'pratos'});
+      a('des','gar','Garfinhos de sobremesa',pac(P*2*M,50),'pct de 50',{s:50,l:'garfinhos'});
+      a('des','alu','Papel alumínio',2,'rolos');
+      a('des','fil','Papel filme',1,'rolo');
+      a('des','lix','Sacos de lixo 100 L',ce(P/20)+1,'un.');
+    }
+    return L;
+  }
+});
+}
+</script>
+<script>const PDFC={brand:'Ceia de Natal · novamix',a:[15,61,43],ah:[255,255,255],b:[179,18,46]};</script>
+</body>
+</html>

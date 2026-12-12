@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ceia de Natal Novamix</title>
+<meta name="claude:search" content="Calculadora da ceia de Natal que gera a lista de compras. A pessoa informa quantos adultos e crianças vão à ceia e escolhe o prato principal, e recebe as quantidades de carnes, acompanhamentos, castanhas, panetones, sobremesas, bebidas, mesa e descartáveis, com ajuste de cada item, PDF e envio pelo WhatsApp. Visual verde-pinheiro com vermelho e dourado e guirlanda de bolas de Natal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fredoka:wght@600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1712);--ink:light-dark(#16241d,#eef4ef);--soft:light-dark(#f1f6f1,#13241c);--line:light-dark(#d6e4d9,#25392e);--acc:#b3122e;--accT:light-dark(#a3102a,#ff7a8c);--hi:#c9973a;--mute:light-dark(#56665c,#a6b8ac);--pine:#0f3d2b;--fb:"Outfit",system-ui,sans-serif;--fd:"DM Serif Display",Georgia,serif;--fdw:400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{margin:0}
+button,input,select{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pine);color:#fff;position:relative;overflow:hidden}
+header svg{display:block;width:100%;height:96px}
+header .w{max-width:1240px;margin:auto;padding:4px 16px 30px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+header h1{font:400 clamp(42px,7vw,64px)/1 var(--fd)}
+header h1 em{font-style:normal;color:#f0c25e}
+header p{margin:8px 0 0;max-width:46ch;color:#d5e6db}
+</style>
+<header>
+  <svg viewBox="0 0 1200 96" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path d="M0 14 Q150 54 300 14 T600 14 T900 14 T1200 14" fill="none" stroke="#2f6b4f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M0 14 Q150 54 300 14 T600 14 T900 14 T1200 14" fill="none" stroke="#c9973a" stroke-width="2" stroke-dasharray="2 9"/>
+    <g stroke="#c9973a" stroke-width="1.5">
+      <line x1="75" y1="26" x2="75" y2="52"/><line x1="225" y1="26" x2="225" y2="62"/><line x1="375" y1="26" x2="375" y2="46"/><line x1="525" y1="26" x2="525" y2="66"/>
+      <line x1="675" y1="26" x2="675" y2="50"/><line x1="825" y1="26" x2="825" y2="60"/><line x1="975" y1="26" x2="975" y2="44"/><line x1="1125" y1="26" x2="1125" y2="64"/>
+    </g>
+    <g>
+      <circle cx="75" cy="62" r="11" fill="#b3122e"/><circle cx="225" cy="73" r="12" fill="#f0c25e"/><circle cx="375" cy="56" r="10" fill="#fff"/><circle cx="525" cy="77" r="12" fill="#b3122e"/>
+      <circle cx="675" cy="60" r="11" fill="#f0c25e"/><circle cx="825" cy="71" r="12" fill="#b3122e"/><circle cx="975" cy="54" r="10" fill="#fff"/><circle cx="1125" cy="75" r="12" fill="#f0c25e"/>
+    </g>
+    <g fill="#fff" opacity=".35"><circle cx="71" cy="58" r="3"/><circle cx="221" cy="68" r="3"/><circle cx="521" cy="72" r="3"/><circle cx="671" cy="56" r="3"/><circle cx="821" cy="66" r="3"/><circle cx="1121" cy="70" r="3"/></g>
+  </svg>
+  <div class="w">
+    <div>
+      <h1>Ceia de <em>Natal</em></h1>
+      <p>Vai fazer a ceia na sua casa? Diga quantas pessoas vêm e veja tudo o que comprar na Novamix.</p>
+    </div>
+    <a class="brand" href="https://www.lojanovamix.com.br" aria-label="Loja Novamix"><i>nova</i><b>mix</b></a>
+  </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+  <div class="row">
+    <label class="f">Adultos
+      <div class="step"><button type="button" data-d="-1" data-t="adu" aria-label="Menos adultos">−</button><input id="adu" type="number" min="0" max="200" value="10" inputmode="numeric"><button type="button" data-d="1" data-t="adu" aria-label="Mais adultos">+</button></div>
+    </label>
+    <label class="f">Crianças
+      <div class="step"><button type="button" data-d="-1" data-t="cri" aria-label="Menos crianças">−</button><input id="cri" type="number" min="0" max="200" value="3" inputmode="numeric"><button type="button" data-d="1" data-t="cri" aria-label="Mais crianças">+</button></div>
+    </label>
+  </div>
+  <fieldset>
+    <legend>Prato principal</legend>
+    <div class="chips" id="pratos"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Sobremesa</legend>
+    <div class="seg">
+      <label><input type="radio" name="sob" value="pronta" checked>Comprar pronta</label>
+      <label><input type="radio" name="sob" value="casa">Fazer em casa</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>O que entra na lista</legend>
+    <div class="chips" id="cats"></div>
+  </fieldset>
+</form>
+
+<section id="out" aria-live="polite">
+  <h2 id="tit">Sua ceia</h2>
+  <div class="sum" id="sum"></div>
+  <div class="acts">
+    <button type="button" class="p" id="pdf">Baixar PDF</button>
+    <button type="button" id="copy">Copiar lista</button>
+    <a id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    <button type="button" id="rst">Voltar ao sugerido</button>
+  </div>
+  <p class="note">Quantidades sugeridas já com 10% de folga e arredondadas para a embalagem. Crianças contam como meia porção na comida. Desmarque o que não vai comprar e ajuste no − e +.</p>
+  <div id="list"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+//@@PDF@@
+//@@LISTA@@
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRATOS={peru:['Peru',0.45],chester:['Chester',0.4],tender:['Tender',0.25],lombo:['Lombo suíno',0.3],bacalhau:['Bacalhau',0.25]};
+const CATS=[['car','Prato principal'],['aco','Acompanhamentos'],['cas','Castanhas e frutas secas'],['sob','Panetones e sobremesas'],['cho','Chocolates'],['beb','Bebidas'],['mes','Mesa e decoração'],['des','Descartáveis']];
+$('pratos').innerHTML=Object.entries(PRATOS).map(([k,[n]],i)=>`<label><input type="checkbox" value="${k}"${i<2?' checked':''}>${n}</label>`).join('');
+$('cats').innerHTML=CATS.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+const chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.value);
+
+Lista({
+  key:'novamixNatal1',cats:CATS,qtyInputs:'#adu,#cri,#pratos,.seg,.step',
+  read:()=>({A:Math.max(0,Math.min(200,parseInt($('adu').value)||0)),C:Math.max(0,Math.min(200,parseInt($('cri').value)||0)),
+    pr:chk('pratos'),on:chk('cats'),sob:document.querySelector('input[name=sob]:checked').value}),
+  save:v=>v,
+  restore:s=>{if(s.A!=null)$('adu').value=s.A;if(s.C!=null)$('cri').value=s.C;
+    if(s.pr)document.querySelectorAll('#pratos input').forEach(i=>i.checked=s.pr.includes(i.value));
+    if(s.on)document.querySelectorAll('#cats input').forEach(i=>i.checked=s.on.includes(i.value));
+    const r=document.querySelector(`input[name=sob][value="${s.sob}"]`);if(r)r.checked=true},
+  title:v=>`Ceia para ${v.A+v.C} pessoas`,
+  pdfTitle:()=>'Lista de compras: Ceia de Natal',
+  sub:v=>`${v.A} adultos · ${v.C} crianças`,
+  fname:()=>'Lista Novamix Ceia de Natal.pdf',
+  cards:(v,at)=>{const kg=at.filter(i=>i.c==='car'&&i.u==='kg').reduce((s,i)=>s+i.q,0),esp=at.find(i=>i.id==='beb.esp');
+    return [[v.A+v.C,'pessoas'],[kg?kg.toLocaleString('pt-BR')+' kg':'—','de carnes'],[esp?esp.q:'—','espumantes'],[at.length,'itens na lista']]},
+  calc:v=>{
+    const {A,C}=v,P=A+C,E=A+0.5*C,L=itens(),a=L.add,on=k=>v.on.includes(k);
+    if(!P)return L;
+    if(on('car')&&v.pr.length){
+      const k=v.pr.length>1?0.6:1;
+      v.pr.forEach(p=>{const [n,kgpp]=PRATOS[p];a('car',p,n,half(kgpp*E*M*k),'kg',{st:0.5,d:p==='peru'||p==='chester'?'Peso com osso; 1 ave de 4 a 5 kg serve umas 10 pessoas':''})});
+      a('car','tem','Tempero pronto para carnes e aves',v.pr.length,'pct');
+    }
+    if(on('aco')){
+      a('aco','arr','Arroz 1 kg',pac(E*0.07*M,1),'pct',{d:'Para arroz à grega'});
+      a('aco','pas','Uva-passa 200 g',pac(E*25*M,200),'pct');
+      a('aco','far','Farofa pronta 500 g',pac(E*40*M,500),'pct');
+      a('aco','azt','Azeitonas 500 g',pac(E*25*M,500),'pote');
+      a('aco','mai','Maionese 500 g',pac(E*40*M,500),'pote',{d:'Para o salpicão'});
+      a('aco','bat','Batata palha 500 g',pac(E*25*M,500),'pct');
+      a('aco','mil','Milho verde em lata',ce(E/6),'latas');
+      a('aco','erv','Ervilha em lata',ce(E/6),'latas');
+    }
+    if(on('cas')){
+      a('cas','mix','Mix de castanhas 200 g',pac(A*40*M,200),'pct');
+      a('cas','noz','Nozes 200 g',pac(A*15*M,200),'pct');
+      a('cas','dam','Damasco seco 200 g',pac(A*20*M,200),'pct');
+      a('cas','tam','Tâmaras 200 g',pac(A*15*M,200),'pct');
+    }
+    if(on('sob')){
+      a('sob','pan','Panetone 500 g',ce(E/6),'un.');
+      a('sob','cht','Chocotone 500 g',ce(E/8),'un.');
+      if(v.sob==='pronta'){
+        a('sob','tor','Torta ou pavê pronto',half(E*0.12*M),'kg',{st:0.5,d:'Cerca de 120 g por pessoa'});
+      }else{
+        const r=ce(E/10);
+        a('sob','lc','Leite condensado 395 g',r*2+ce(E/12),'latas',{d:`Pavê (${r} receita${r>1?'s':''}) e rabanada`});
+        a('sob','cl','Creme de leite 200 g',r*2,'caixas');
+        a('sob','bis','Biscoito champanhe 150 g',r,'pct');
+        a('sob','cac','Chocolate em pó 50% 200 g',ce(r/2),'pct');
+        a('sob','pao','Pão francês amanhecido (rabanada)',ce(E/2),'un.');
+        a('sob','lei','Leite 1 L',ce(E/12),'caixas');
+        a('sob','can','Açúcar e canela em pó',1,'kit');
+      }
+    }
+    if(on('cho')){
+      a('cho','bom','Caixa de bombons',ce(E/5),'caixas');
+      a('cho','bar','Chocolate em barra para presentear',C,'un.',{d:'Um por criança'});
+    }
+    if(on('beb')){
+      a('beb','esp','Espumante 750 ml',ce(A/3*M),'garrafas',{d:'Inclui o brinde da meia-noite'});
+      a('beb','vin','Vinho 750 ml',ce(A/3),'garrafas');
+      a('beb','ref','Refrigerante 2 L',ce((A*0.4+C*0.5)*M/2),'garrafas');
+      if(C>0)a('beb','sid','Sidra ou espumante sem álcool',ce(C/3),'garrafas',{d:'Para o brinde das crianças'});
+      if(C>0)a('beb','suc','Suco 1 L',ce(C*0.3*M),'caixas');
+      a('beb','agu','Água mineral 1,5 L',ce(A*0.3*M/1.5),'garrafas');
+      a('beb','gel','Gelo',up(P*0.5,5),'kg',{st:5});
+    }
+    if(on('mes')){
+      a('mes','toa','Toalha de mesa natalina',ce(P/8),'un.');
+      a('mes','gua','Guardanapos natalinos',pac(P*3,20),'pct de 20',{s:20,l:'guardanapos'});
+      a('mes','vel','Velas decorativas',ce(P/6)+2,'un.');
+      a('mes','cen','Centro de mesa natalino',1,'un.');
+      a('mes','bol','Bolas e enfeites de Natal',1,'kit');
+      a('mes','pis','Pisca-pisca',1,'un.');
+      a('mes','fit','Fita de cetim vermelha ou dourada',1,'rolo');
+    }
+    if(on('des')){
+      a('des','tac','Taças descartáveis',pac(A*2*M,10),'pct de 10',{s:10,l:'taças'});
+      a('des','cop','Copos descartáveis 200 ml',pac(P*4*M,50),'pct de 50',{s:50,l:'copos'});
+      a('des','pra','Pratos de sobremesa',pac(P*2*M,10),'pct de 10',{s:10,l:'pratos'});
+      a('des','gar','Garfinhos de sobremesa',pac(P*2*M,50),'pct de 50',{s:50,l:'garfinhos'});
+      a('des','alu','Papel alumínio',2,'rolos');
+      a('des','fil','Papel filme',1,'rolo');
+      a('des','lix','Sacos de lixo 100 L',ce(P/20)+1,'un.');
+    }
+    return L;
+  }
+});
+}
+</script>
+<script>const PDFC={brand:'Ceia de Natal · novamix',a:[15,61,43],ah:[255,255,255],b:[179,18,46]};</script>
+</body>
+</html>
