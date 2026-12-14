@@ -55,6 +55,7 @@ td input[type=number]{width:74px;text-align:right;background:var(--bg);border:1p
 td input.alt{border-color:var(--warn);background:var(--warn-bg)}
 tr.zero td{color:var(--mut)}tr.exc td.p,tr.exc td.sug{text-decoration:line-through;color:var(--mut)}
 td button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px}
+.outros{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}.outros h2{font:400 22px/1 var(--disp);margin:0 0 4px}.outros .ln{display:flex;gap:8px;margin-top:8px;align-items:center}.outros input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}.outros input[type=text]{flex:1 1 auto;min-width:0}.outros input[type=number]{width:86px;text-align:right}.outros .ln button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 9px;cursor:pointer}
 .lj{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.lj h2{font:400 24px/1 var(--disp);margin:0;min-width:70px}.lj p{margin:0;flex:1 1 240px}
 .st{font-size:13px;color:var(--mut)}.st.ok{color:var(--ok);font-weight:600}
 textarea{width:100%;height:160px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 ui-monospace,monospace;padding:8px}
@@ -73,7 +74,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&
 const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 let CUSTO=true,D=null,db=null,dl=null,aba='1',filtro='sug',busca='',hist=window.innerWidth>=800;
 try{const h=localStorage.getItem('ccn_hist');if(h!==null)hist=h==='1'}catch(e){}
-const S={};['1','2','3','4'].forEach(l=>S[l]={q:{},f:{},x:{},conf:null,aprov:null});
+const S={};['1','2','3','4'].forEach(l=>S[l]={q:{},f:{},x:{},o:[],conf:null,aprov:null});
 const timers={},pend={};
 try{$('#quem').value=localStorage.getItem('ccn_quem')||''}catch(e){}
 $('#quem').addEventListener('change',e=>{try{localStorage.setItem('ccn_quem',e.target.value)}catch(_){}});
@@ -81,7 +82,8 @@ const quem=()=>($('#quem').value||'').trim()||'sem nome';
 function calc(l,r){const p=D.prod[r[0]],pk=p[2]||1,tot=r[1]+r[2]+r[3]+r[4],d=tot/28,mn=D.min*d,mx=D.max*d,est=r[5],ped=r[6],disp=Math.max(est,0)+ped;
   const sug=disp<mn?Math.ceil((mx-disp)/pk-1e-9)*pk:0;return{pk,d,mn,mx,est,ped,sug:Math.max(sug,0),custo:p[3]}}
 function qtd(l,r){const c=r[0],v=S[l].q[c];if(S[l].x[c])return 0;return v===undefined||v===null||v===''?0:Number(v)}
-function totais(l){let n=0,v=0;for(const r of D.lojas[l]){const q=qtd(l,r);if(q>0){n++;v+=q*D.prod[r[0]][3]}}return{n,v}}
+const outros=l=>(S[l].o||[]).filter(x=>(x.d||'').trim());
+function totais(l){let n=outros(l).length,v=0;for(const r of D.lojas[l]){const q=qtd(l,r);if(q>0){n++;v+=q*D.prod[r[0]][3]}}return{n,v}}
 function abas(){const n=$('#abas');n.innerHTML='';[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
   if(k!=='c'){const s=document.createElement('span');s.className='dot'+(S[k].conf?' ok':'');s.title=S[k].conf?'conferida':'aguardando conferência';b.append(s)}
   b.onclick=()=>{aba=k;render()};n.append(b)})}
@@ -102,7 +104,14 @@ function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[
     <td><input type="number" min="0" step="${c.pk}" id="q_${l}_${r[0]}" data-c="${r[0]}" class="${alt?'alt':''}" value="${ex||v===undefined||v===''?'':v}" ${ex?'disabled':''} aria-label="Quantidade conferida"></td>
     <td><input type="checkbox" id="f_${l}_${r[0]}" data-f="${r[0]}" ${s.f[r[0]]?'checked':''} aria-label="Saldo errado"></td><td><button type="button" data-x="${r[0]}">${ex?'Voltar':'Excluir'}</button></td></tr>`}
   h+=`</tbody></table></div>`;if(!rows.length)h+=`<p class="st">Nenhum item neste filtro.</p>`;
+  h+=`<div class="outros"><h2>Outros produtos</h2><p class="st">Produto que não está na lista: digite o nome e a quantidade. Sai em uma aba separada da planilha, para o comprador relacionar depois.</p><div id="oLn">`;
+  (s.o||[]).forEach((x,i)=>{h+=`<div class="ln"><input type="text" id="od_${l}_${i}" data-od="${i}" value="${esc(x.d||'')}" placeholder="Nome do produto, marca e tamanho" aria-label="Produto"><input type="number" min="0" id="oq_${l}_${i}" data-oq="${i}" value="${esc(x.q??'')}" placeholder="Qtd" aria-label="Quantidade"><button type="button" data-or="${i}" aria-label="Remover">Remover</button></div>`});
+  h+=`</div><p><button class="btn sec" id="bOut">Adicionar produto</button></p></div>`;
   $('#view').innerHTML=h;$('#filtro').value=filtro;
+  const atual=()=>{const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v)};
+  $('#bOut').onclick=()=>{s.o=s.o||[];s.o.push({d:'',q:''});salvar(l);rLoja(l);const e=$('#od_'+l+'_'+(s.o.length-1));if(e)e.focus()};
+  $('#oLn').addEventListener('input',e=>{const d=e.target.dataset;if(d.od!==undefined)s.o[d.od].d=e.target.value;else if(d.oq!==undefined)s.o[d.oq].q=e.target.value;else return;atual();salvar(l)});
+  $('#oLn').addEventListener('click',e=>{const i=e.target.dataset.or;if(i===undefined)return;s.o.splice(Number(i),1);salvar(l);rLoja(l)});
   $('#filtro').onchange=e=>{filtro=e.target.value;rLoja(l)};
   $('#busca').oninput=e=>{busca=e.target.value.toLowerCase();clearTimeout(timers.b);timers.b=setTimeout(()=>{rLoja(l);const b=$('#busca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},350)};
   $('#bConf').onclick=()=>{s.conf=s.conf?null:{por:quem(),em:Date.now()};if(!s.conf)s.aprov=null;salvar(l,true);render()};
@@ -120,15 +129,16 @@ async function planilha(l){const s=S[l],L=linhas(l),nome=`pedido_ccn_L${l}_${D.r
   const cab=['Código','Produto','Fabricante','Sem -3','Sem -2','Sem -1','Últ. 7 dias','Venda/dia','Estoque','Dias de estoque','Em pedido','Mín '+D.min+'d','Máx '+D.max+'d','Caixa','Sugestão','Qtd pedido','Custo médio','Valor','Saldo errado'];
   const lin=x=>{const p=D.prod[x.r[0]];return [x.r[0],p[0],p[1],x.r[1],x.r[2],x.r[3],x.r[4],Math.round(x.c.d*10)/10,x.c.est,x.c.d>0?Math.round(Math.max(x.c.est,0)/x.c.d):0,x.c.ped,Math.round(x.c.mn),Math.round(x.c.mx),x.c.pk,x.c.sug,x.q,p[3],Math.round(x.q*p[3]*100)/100,s.f[x.r[0]]?'Sim':'']};
   const ped=L.filter(x=>x.q>0).sort((a,b)=>b.q*b.c.custo-a.q*a.c.custo),exc=L.filter(x=>s.x[x.r[0]]),err=L.filter(x=>s.f[x.r[0]]);
-  const info=[['Pedido CCN - Loja '+l],['Rodada',D.rodada.split('-').reverse().join('/')],['Dados do CISS até',D.ate],['Conferido por',s.conf?s.conf.por:'ainda não conferido'],['Itens no pedido',ped.length],['Valor a custo médio',Math.round(ped.reduce((t,x)=>t+x.q*x.c.custo,0)*100)/100],['Quantidades em unidade de venda']];
+  const out=outros(l).map(x=>[x.d.trim(),x.q===''||x.q==null?'':Number(x.q)]);
+  const info=[['Pedido CCN - Loja '+l],['Outros produtos digitados',out.length],['Rodada',D.rodada.split('-').reverse().join('/')],['Dados do CISS até',D.ate],['Conferido por',s.conf?s.conf.por:'ainda não conferido'],['Itens no pedido',ped.length],['Valor a custo médio',Math.round(ped.reduce((t,x)=>t+x.q*x.c.custo,0)*100)/100],['Quantidades em unidade de venda']];
   if(window.XLSX){try{const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet([cab,...ped.map(lin)]);w1['!cols']=cab.map((c,i)=>({wch:i==1?46:i==2?18:11}));
-      XLSX.utils.book_append_sheet(wb,w1,'Pedido');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...exc.map(lin)]),'Excluidos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...err.map(lin)]),'Saldo errado');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),'Info');
+      XLSX.utils.book_append_sheet(wb,w1,'Pedido');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Produto digitado pela loja','Quantidade'],...out]),'Outros produtos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...exc.map(lin)]),'Excluidos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...err.map(lin)]),'Saldo errado');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),'Info');
       const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(nome+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));return}catch(e){}}
-  baixar(nome+'.csv','\ufeff'+[cab,...ped.map(lin)].map(a=>a.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/;/g,',')).join(';')).join('\r\n'))}
+  baixar(nome+'.csv','\ufeff'+[cab,...ped.map(lin)].map(a=>a.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/;/g,',')).join(';')).join('\r\n')+(out.length?'\r\n\r\nOutros produtos;Quantidade\r\n'+out.map(a=>String(a[0]).replace(/;/g,',')+';'+a[1]).join('\r\n'):''))}
 function rCons(){const ls=['1','2','3','4'];let h='<p class="st">Cada loja tem o seu pedido. A planilha vai para o comprador conferir; o arquivo de importação entra no CISS.</p>';
   for(const l of ls){const t=totais(l),s=S[l],nx=Object.keys(s.x).length,nf_=Object.keys(s.f).length;
     h+=`<div class="lj"><h2>Loja ${l}</h2><p><b>${t.n} itens<span class="vl"> · R$ ${nf(t.v)}</span></b><br><span class="st ${s.conf?'ok':''}">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span>
-    <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">${nx} excluídos · ${nf_} com saldo errado</span></p>
+    <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">${outros(l).length} outros produtos · ${nx} excluídos · ${nf_} com saldo errado</span></p>
     <button class="btn sec" data-go="${l}">Abrir</button><button class="btn sec" data-xls="${l}">Planilha</button><button class="btn sec" data-imp="${l}">Arquivo de importação</button><button class="btn" data-ap="${l}" ${s.conf||s.aprov?'':'disabled'}>${s.aprov?'Cancelar aprovação':'Aprovar (comprador)'}</button></div>`}
   $('#view').innerHTML=h;
   $('#view').onclick=e=>{const d=e.target.dataset||{};if(d.go){aba=d.go;$('#view').onclick=null;render()}else if(d.xls)planilha(d.xls);else if(d.imp)importa(d.imp);else if(d.ap){S[d.ap].aprov=S[d.ap].aprov?null:{por:quem(),em:Date.now()};salvar(d.ap,true);rCons()}};
@@ -137,13 +147,13 @@ $('#bCopy').onclick=()=>{navigator.clipboard.writeText($('#txt').value).then(()=
 function baixar(nome,txt,tipo){const u=URL.createObjectURL(txt instanceof Blob?txt:new Blob([txt],{type:tipo||'text/csv;charset=utf-8'})),e=document.createElement('a');e.href=u;e.download=nome;document.body.append(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const ref=l=>db.doc(`rodadas/${D.rodada}/lojas/${l}`);
 function salvar(l,ja){try{localStorage.setItem(`ccn_${D.rodada}_${l}`,JSON.stringify(S[l]))}catch(e){}
-  if(!db)return;pend[l]=true;clearTimeout(timers[l]);timers[l]=setTimeout(async()=>{try{await ref(l).set({q:S[l].q,f:S[l].f,x:S[l].x,conf:S[l].conf,aprov:S[l].aprov,em:Date.now()})}catch(e){$('#semdb').hidden=false;$('#semdb').textContent='Não consegui salvar agora. Confira a conexão; sua digitação continua neste aparelho.'}pend[l]=false},ja?50:900)}
-function aplicar(l,d){if(pend[l])return;S[l]={q:{...(d.q||{})},f:{...(d.f||{})},x:{...(d.x||{})},conf:d.conf||null,aprov:d.aprov||null};
-  const a=document.activeElement;if(a&&a.id&&a.id.startsWith('q_'+l+'_'))return;if(aba===l||aba==='c')render();else abas()}
+  if(!db)return;pend[l]=true;clearTimeout(timers[l]);timers[l]=setTimeout(async()=>{try{await ref(l).set({q:S[l].q,f:S[l].f,x:S[l].x,o:S[l].o||[],conf:S[l].conf,aprov:S[l].aprov,em:Date.now()})}catch(e){$('#semdb').hidden=false;$('#semdb').textContent='Não consegui salvar agora. Confira a conexão; sua digitação continua neste aparelho.'}pend[l]=false},ja?50:900)}
+function aplicar(l,d){if(pend[l])return;S[l]={q:{...(d.q||{})},f:{...(d.f||{})},x:{...(d.x||{})},o:(d.o||[]).map(x=>({...x})),conf:d.conf||null,aprov:d.aprov||null};
+  const a=document.activeElement;if(a&&a.id&&(a.id.startsWith('q_'+l+'_')||a.id.startsWith('od_'+l+'_')||a.id.startsWith('oq_'+l+'_')))return;if(aba===l||aba==='c')render();else abas()}
 (async()=>{try{D=await (await fetch('dados.json')).json()}catch(e){$('#view').innerHTML='<p class="aviso">Não consegui carregar os dados da rodada. Recarregue a página.</p>';return}
   $('#sub').textContent=`Rodada de ${D.rodada.split('-').reverse().join('/')} · venda e estoque do CISS até ${D.ate} · mínimo ${D.min} dias, máximo ${D.max} dias`;
   $('#leg').textContent=`Venda por semana em unidades (últimos 28 dias); venda por dia é a média desses 28 dias e dias de estoque é o estoque dividido por ela. Entra na sugestão o item com estoque mais pedido em aberto abaixo de ${D.min} dias de venda; a quantidade leva a ${D.max} dias, arredondada para a caixa. Só entra no pedido o item com quantidade preenchida; toque no número da sugestão para copiá-lo. Estoque negativo conta como zero e aparece em vermelho: marque "saldo errado" para contagem. "Excluir" tira o item do pedido desta rodada. `;
-  ['1','2','3','4'].forEach(l=>{try{const s=JSON.parse(localStorage.getItem(`ccn_${D.rodada}_${l}`)||'null');if(s)S[l]={q:s.q||{},f:s.f||{},x:s.x||{},conf:s.conf||null,aprov:s.aprov||null}}catch(e){}});
+  ['1','2','3','4'].forEach(l=>{try{const s=JSON.parse(localStorage.getItem(`ccn_${D.rodada}_${l}`)||'null');if(s)S[l]={q:s.q||{},f:s.f||{},x:s.x||{},o:s.o||[],conf:s.conf||null,aprov:s.aprov||null}}catch(e){}});
   CUSTO=Object.values(D.prod).some(p=>p[3]>0);document.body.classList.toggle('semcusto',!CUSTO);render();
   })();
 </script>
