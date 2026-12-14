@@ -29,6 +29,7 @@ header input{background:var(--card);color:var(--ink);border:0;border-radius:6px;
   <label for="quem">Seu nome <input id="quem" autocomplete="name" placeholder="para registrar a conferência"></label>
 </header>
 <style>
+nav[hidden]{display:none}
 nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
 nav button{border:1px solid var(--line);background:var(--card);border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
 nav button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
@@ -69,6 +70,8 @@ textarea{width:100%;height:160px;background:var(--card);color:var(--ink);border:
   <p class="leg" id="leg"></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -76,6 +79,8 @@ let CUSTO=true,D=null,db=null,dl=null,aba='1',filtro='sug',busca='',hist=window.
 try{const h=localStorage.getItem('ccn_hist');if(h!==null)hist=h==='1'}catch(e){}
 const S={};['1','2','3','4'].forEach(l=>S[l]={q:{},f:{},x:{},o:[],conf:null,aprov:null});
 const timers={},pend={};
+const travada=()=>(location.hash.match(/^#loja([1-4])$/)||[])[1]||null;let LOCK=travada();if(LOCK)aba=LOCK;
+window.addEventListener('hashchange',()=>{LOCK=travada();if(LOCK)aba=LOCK;render()});
 try{$('#quem').value=localStorage.getItem('ccn_quem')||''}catch(e){}
 $('#quem').addEventListener('change',e=>{try{localStorage.setItem('ccn_quem',e.target.value)}catch(_){}});
 const quem=()=>($('#quem').value||'').trim()||'sem nome';
@@ -84,17 +89,17 @@ function calc(l,r){const p=D.prod[r[0]],pk=p[2]||1,tot=r[1]+r[2]+r[3]+r[4],d=tot
 function qtd(l,r){const c=r[0],v=S[l].q[c];if(S[l].x[c])return 0;return v===undefined||v===null||v===''?0:Number(v)}
 const outros=l=>(S[l].o||[]).filter(x=>(x.d||'').trim());
 function totais(l){let n=outros(l).length,v=0;for(const r of D.lojas[l]){const q=qtd(l,r);if(q>0){n++;v+=q*D.prod[r[0]][3]}}return{n,v}}
-function abas(){const n=$('#abas');n.innerHTML='';[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
+function abas(){const n=$('#abas');n.innerHTML='';n.hidden=!!LOCK;document.querySelector('header h1').textContent=LOCK?'Pedido CCN · Loja '+LOCK:'Pedido CCN';if(LOCK)return;[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
   if(k!=='c'){const s=document.createElement('span');s.className='dot'+(S[k].conf?' ok':'');s.title=S[k].conf?'conferida':'aguardando conferência';b.append(s)}
   b.onclick=()=>{aba=k;render()};n.append(b)})}
-function render(){if(!D)return;abas();aba==='c'?rCons():rLoja(aba)}
+function render(){if(!D)return;if(LOCK)aba=LOCK;abas();aba==='c'?rCons():rLoja(aba)}
 function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[l].map(r=>({r,c:calc(l,r)})).filter(x=>{const p=D.prod[x.r[0]];if(busca&&!(p[0]+' '+x.r[0]+' '+p[1]).toLowerCase().includes(busca))return false;
     return filtro==='todos'||x.c.sug>0||qtd(l,x.r)>0||s.f[x.r[0]]||s.x[x.r[0]]}).sort((a,b)=>CUSTO?b.c.sug*b.c.custo-a.c.sug*a.c.custo:((b.c.sug>0)-(a.c.sug>0))||(Math.max(a.c.est,0)/(a.c.d||1e-9)-Math.max(b.c.est,0)/(b.c.d||1e-9)));
   let h=`<div class="barra"><div class="chip"><b id="cN">${t.n}</b><span>itens preenchidos</span></div><div class="chip vl"><b id="cV">R$ ${nf(t.v)}</b><span>valor a custo médio</span></div>
   <select id="filtro" aria-label="Filtro"><option value="sug">Só itens com sugestão</option><option value="todos">Todos os itens CCN com venda</option></select>
   <input type="search" id="busca" placeholder="Buscar produto ou código" value="${esc(busca)}">
   <button class="btn" id="bConf">${s.conf?'Reabrir conferência':'Marcar Loja '+l+' como conferida'}</button>
-  <button class="btn sec" id="bXls">Planilha da Loja ${l}</button><button class="btn sec" id="bImp">Arquivo de importação</button>
+  <button class="btn sec" id="bXls">Planilha da Loja ${l}</button><button class="btn sec" id="bPdf">PDF da Loja ${l}</button><button class="btn sec" id="bImp">Arquivo de importação</button>
   <span class="st ${s.conf?'ok':''}" id="stConf">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span></div>
   <div class="barra"><button class="btn sec" id="bHist">${hist?'Ocultar histórico':'Mostrar histórico de venda'}</button></div>
   <div class="tw"><table class="${hist?'':'semhist'}"><thead><tr><th class="p">Produto</th><th class="h">Sem -3</th><th class="h">Sem -2</th><th class="h">Sem -1</th><th class="h">Últ. 7 dias</th><th>Venda/dia</th><th>Estoque</th><th>Dias de estoque</th><th class="h">Em pedido</th><th class="h">Mín ${D.min}d</th><th class="h">Máx ${D.max}d</th><th>Caixa</th><th>Sugestão</th><th>Qtd do pedido</th><th>Saldo errado</th><th>Tirar do pedido</th></tr></thead><tbody>`;
@@ -116,7 +121,7 @@ function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[
   $('#busca').oninput=e=>{busca=e.target.value.toLowerCase();clearTimeout(timers.b);timers.b=setTimeout(()=>{rLoja(l);const b=$('#busca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},350)};
   $('#bConf').onclick=()=>{s.conf=s.conf?null:{por:quem(),em:Date.now()};if(!s.conf)s.aprov=null;salvar(l,true);render()};
   $('#bHist').onclick=()=>{hist=!hist;try{localStorage.setItem('ccn_hist',hist?'1':'0')}catch(e){}rLoja(l)};
-  $('#bXls').onclick=()=>planilha(l);$('#bImp').onclick=()=>importa(l);
+  $('#bXls').onclick=()=>planilha(l);$('#bPdf').onclick=()=>pdf(l);$('#bImp').onclick=()=>importa(l);
   $('#view').querySelector('tbody').addEventListener('click',e=>{const d=e.target.dataset||{};if(d.s){const r=D.lojas[l].find(x=>x[0]==d.s);s.q[d.s]=calc(l,r).sug;const i=$('#q_'+l+'_'+d.s);if(i){i.value=s.q[d.s];i.classList.remove('alt')}const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v);salvar(l);return}const c=d.x;if(!c)return;if(s.x[c])delete s.x[c];else s.x[c]=1;salvar(l);rLoja(l)});
   $('#view').querySelector('tbody').addEventListener('input',e=>{const el=e.target;if(el.dataset.c){const r=D.lojas[l].find(x=>x[0]==el.dataset.c),sg=calc(l,r).sug;
       if(el.value===''){delete s.q[el.dataset.c];el.classList.remove('alt')}else{s.q[el.dataset.c]=Math.max(0,Number(el.value));el.classList.toggle('alt',Number(el.value)!==sg)}}
@@ -135,13 +140,24 @@ async function planilha(l){const s=S[l],L=linhas(l),nome=`pedido_ccn_L${l}_${D.r
       XLSX.utils.book_append_sheet(wb,w1,'Pedido');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Produto digitado pela loja','Quantidade'],...out]),'Outros produtos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...exc.map(lin)]),'Excluidos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...err.map(lin)]),'Saldo errado');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),'Info');
       const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(nome+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));return}catch(e){}}
   baixar(nome+'.csv','\ufeff'+[cab,...ped.map(lin)].map(a=>a.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/;/g,',')).join(';')).join('\r\n')+(out.length?'\r\n\r\nOutros produtos;Quantidade\r\n'+out.map(a=>String(a[0]).replace(/;/g,',')+';'+a[1]).join('\r\n'):''))}
+function pdf(l){const s=S[l],L=linhas(l).filter(x=>x.q>0).sort((a,b)=>D.prod[a.r[0]][0].localeCompare(D.prod[b.r[0]][0])),out=outros(l),nome=`pedido_ccn_L${l}_${D.rodada}.pdf`;
+  if(!window.jspdf){avisar('Não consegui carregar o gerador de PDF. Confira a internet e recarregue a página, ou use a planilha.');return}
+  try{const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});doc.setFontSize(15);doc.text('Pedido CCN - Loja '+l,12,14);doc.setFontSize(9);
+    doc.text(`Rodada ${D.rodada.split('-').reverse().join('/')} · dados do CISS até ${D.ate} · ${L.length} itens${out.length?' + '+out.length+' outros':''}`,12,20);
+    doc.text('Conferido por: '+(s.conf?s.conf.por+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'ainda não conferido'),12,25);
+    doc.autoTable({startY:29,margin:{left:12,right:12},head:[['Cód','Produto','Estoque','Dias','Caixa','Sugestão','Qtd pedido','Saldo errado']],
+      body:L.map(x=>[x.r[0],D.prod[x.r[0]][0],nf(x.c.est),x.c.d>0?nf(Math.max(x.c.est,0)/x.c.d):'-',nf(x.c.pk),nf(x.c.sug),nf(x.q),s.f[x.r[0]]?'Sim':'']),
+      styles:{fontSize:8,cellPadding:1.2},headStyles:{fillColor:[31,56,100]},columnStyles:{0:{cellWidth:13},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right',fontStyle:'bold'}}});
+    if(out.length)doc.autoTable({startY:doc.lastAutoTable.finalY+6,margin:{left:12,right:12},head:[['Outros produtos (digitados pela loja, sem código)','Qtd']],body:out.map(x=>[x.d.trim(),x.q===''||x.q==null?'':String(x.q)]),styles:{fontSize:8,cellPadding:1.2},headStyles:{fillColor:[180,83,9]},columnStyles:{1:{halign:'right',cellWidth:22}}});
+    baixar(nome,doc.output('blob'),'application/pdf')}catch(e){avisar('Não consegui gerar o PDF. Use a planilha da loja.')}}
+function avisar(t){const a=$('#semdb');a.hidden=false;a.textContent=t;a.scrollIntoView({block:'center'})}
 function rCons(){const ls=['1','2','3','4'];let h='<p class="st">Cada loja tem o seu pedido. A planilha vai para o comprador conferir; o arquivo de importação entra no CISS.</p>';
   for(const l of ls){const t=totais(l),s=S[l],nx=Object.keys(s.x).length,nf_=Object.keys(s.f).length;
     h+=`<div class="lj"><h2>Loja ${l}</h2><p><b>${t.n} itens<span class="vl"> · R$ ${nf(t.v)}</span></b><br><span class="st ${s.conf?'ok':''}">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span>
-    <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">${outros(l).length} outros produtos · ${nx} excluídos · ${nf_} com saldo errado</span></p>
-    <button class="btn sec" data-go="${l}">Abrir</button><button class="btn sec" data-xls="${l}">Planilha</button><button class="btn sec" data-imp="${l}">Arquivo de importação</button><button class="btn" data-ap="${l}" ${s.conf||s.aprov?'':'disabled'}>${s.aprov?'Cancelar aprovação':'Aprovar (comprador)'}</button></div>`}
+    <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">Link do supervisor: <a href="#loja${l}">abrir só a Loja ${l}</a> · ${outros(l).length} outros produtos · ${nx} excluídos · ${nf_} com saldo errado</span></p>
+    <button class="btn sec" data-go="${l}">Abrir</button><button class="btn sec" data-xls="${l}">Planilha</button><button class="btn sec" data-pdf="${l}">PDF</button><button class="btn sec" data-imp="${l}">Arquivo de importação</button><button class="btn" data-ap="${l}" ${s.conf||s.aprov?'':'disabled'}>${s.aprov?'Cancelar aprovação':'Aprovar (comprador)'}</button></div>`}
   $('#view').innerHTML=h;
-  $('#view').onclick=e=>{const d=e.target.dataset||{};if(d.go){aba=d.go;$('#view').onclick=null;render()}else if(d.xls)planilha(d.xls);else if(d.imp)importa(d.imp);else if(d.ap){S[d.ap].aprov=S[d.ap].aprov?null:{por:quem(),em:Date.now()};salvar(d.ap,true);rCons()}};
+  $('#view').onclick=e=>{const d=e.target.dataset||{};if(d.go){aba=d.go;$('#view').onclick=null;render()}else if(d.xls)planilha(d.xls);else if(d.pdf)pdf(d.pdf);else if(d.imp)importa(d.imp);else if(d.ap){S[d.ap].aprov=S[d.ap].aprov?null:{por:quem(),em:Date.now()};salvar(d.ap,true);rCons()}};
 }
 $('#bCopy').onclick=()=>{navigator.clipboard.writeText($('#txt').value).then(()=>{$('#bCopy').textContent='Copiado'}).catch(()=>{$('#txt').select()})};
 function baixar(nome,txt,tipo){const u=URL.createObjectURL(txt instanceof Blob?txt:new Blob([txt],{type:tipo||'text/csv;charset=utf-8'})),e=document.createElement('a');e.href=u;e.download=nome;document.body.append(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}

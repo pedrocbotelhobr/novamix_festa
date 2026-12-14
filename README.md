@@ -35,3 +35,5 @@ Em Settings > Pages, escolha a branch `main` e a pasta raiz. Os links ficam assi
 A pasta `pedido-ccn/` não é ferramenta de cliente e não aparece na página inicial. É a página de validação do pedido de compra ao fornecedor CCN, por loja: mostra venda semanal, estoque, dias de estoque e sugestão (mínimo de 10 dias, máximo de 20). A loja preenche a quantidade e baixa a planilha e o arquivo de importação. Os dados ficam em `pedido-ccn/dados.json`, sem custo, e são trocados a cada rodada.
 
 - `https://pedrocbotelhobr.github.io/novamix_festa/pedido-ccn/`
+- Link de cada supervisor, que abre só a loja dele: acrescente `#loja1`, `#loja2`, `#loja3` ou `#loja4` ao endereço.
+- O arquivo de importação segue o layout CCN_CSV do CISS: código; descrição; quantidade; valor unitário.
