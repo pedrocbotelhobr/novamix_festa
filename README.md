@@ -36,4 +36,4 @@ A pasta `pedido-ccn/` não é ferramenta de cliente e não aparece na página in
 
 - `https://pedrocbotelhobr.github.io/novamix_festa/pedido-ccn/`
 - Link de cada supervisor, que abre só a loja dele: acrescente `#loja1`, `#loja2`, `#loja3` ou `#loja4` ao endereço.
-- O arquivo de importação segue o layout CCN_CSV do CISS: código; descrição; quantidade; valor unitário.
+- O arquivo de importação segue o layout CCN_CSV do CISS: código; descrição; quantidade; valor unitário (sempre 0,00, porque o CISS aplica o custo da última entrada).
