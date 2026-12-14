@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido CCN Novamix</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: cabeçalho fixo, abas por loja, tabela densa de conferência; consolidado para aprovação */
+:root{--bg:#f4f5f8;--card:#fff;--ink:#14213d;--mut:#5d6885;--line:#d9dde8;--acc:#1f3864;--acc-ink:#fff;--warn:#b45309;--warn-bg:#fdf1dc;--ok:#17734a;--ok-bg:#dff3e8;--bad:#b42318;--disp:"Bebas Neue","Arial Narrow",sans-serif;--body:"Plus Jakarta Sans",system-ui,Segoe UI,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1524;--card:#182038;--ink:#e8ecf7;--mut:#9aa6c4;--line:#2c3757;--acc:#7fa3e6;--acc-ink:#0f1524;--warn:#f0b35a;--warn-bg:#3a2c12;--ok:#6fd3a0;--ok-bg:#143326;--bad:#ff8a7a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1524;--card:#182038;--ink:#e8ecf7;--mut:#9aa6c4;--line:#2c3757;--acc:#7fa3e6;--acc-ink:#0f1524;--warn:#f0b35a;--warn-bg:#3a2c12;--ok:#6fd3a0;--ok-bg:#143326;--bad:#ff8a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:var(--acc-ink);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end}
+header h1{font:400 30px/1 var(--disp);letter-spacing:.5px;margin:0}
+header p{margin:0;opacity:.9;font-size:13px}
+header label{margin-left:auto;font-size:12px;display:flex;gap:6px;align-items:center}
+header input{background:var(--card);color:var(--ink);border:0;border-radius:6px;padding:6px 8px;width:150px}
+</style>
+<header>
+  <div><h1>Pedido CCN</h1><p id="sub">Carregando a rodada…</p></div>
+  <label for="quem">Seu nome <input id="quem" autocomplete="name" placeholder="para registrar a conferência"></label>
+</header>
+<style>
+nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+nav .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px}nav .dot.ok{background:var(--ok)}
+main{padding:12px 16px 40px}
+.aviso{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.chip b{font:400 22px/1 var(--disp);display:block;font-variant-numeric:tabular-nums}
+.chip span{font-size:11px;color:var(--mut)}
+.barra input[type=search],.barra select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:11px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.p,th.p{text-align:left;white-space:normal;min-width:210px;position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--line)}th.p{z-index:2}
+table.semhist .h{display:none}.semcusto .vl{display:none}
+@media (max-width:700px){td.p,th.p{min-width:150px;max-width:170px;font-size:13px}th,td{padding:6px}}td.p small{color:var(--mut);display:block}
+td.neg{color:var(--bad);font-weight:700}td.sug{font-weight:700}td.sug button{font-weight:700;border-color:var(--acc)}
+td input[type=number]{width:74px;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px}
+td input.alt{border-color:var(--warn);background:var(--warn-bg)}
+tr.zero td{color:var(--mut)}tr.exc td.p,tr.exc td.sug{text-decoration:line-through;color:var(--mut)}
+td button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px}
+.lj{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.lj h2{font:400 24px/1 var(--disp);margin:0;min-width:70px}.lj p{margin:0;flex:1 1 240px}
+.st{font-size:13px;color:var(--mut)}.st.ok{color:var(--ok);font-weight:600}
+textarea{width:100%;height:160px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 ui-monospace,monospace;padding:8px}
+.leg{font-size:12px;color:var(--mut);margin-top:10px;max-width:80ch}
+</style>
+<nav id="abas" role="tablist"></nav>
+<main>
+  <div id="semdb" class="aviso">Versão de validação: o que você digitar fica salvo só neste aparelho. Para passar adiante, baixe a planilha da loja.</div>
+  <div id="copia" hidden><p class="st">Download indisponível nesta visualização. Copie o conteúdo e salve em um arquivo .csv:</p><textarea id="txt" readonly></textarea><p><button class="btn sec" id="bCopy">Copiar</button></p></div>
+  <div id="view"><p class="st">Carregando os dados da rodada…</p></div>
+  <p class="leg" id="leg"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+let CUSTO=true,D=null,db=null,dl=null,aba='1',filtro='sug',busca='',hist=window.innerWidth>=800;
+try{const h=localStorage.getItem('ccn_hist');if(h!==null)hist=h==='1'}catch(e){}
+const S={};['1','2','3','4'].forEach(l=>S[l]={q:{},f:{},x:{},conf:null,aprov:null});
+const timers={},pend={};
+try{$('#quem').value=localStorage.getItem('ccn_quem')||''}catch(e){}
+$('#quem').addEventListener('change',e=>{try{localStorage.setItem('ccn_quem',e.target.value)}catch(_){}});
+const quem=()=>($('#quem').value||'').trim()||'sem nome';
+function calc(l,r){const p=D.prod[r[0]],pk=p[2]||1,tot=r[1]+r[2]+r[3]+r[4],d=tot/28,mn=D.min*d,mx=D.max*d,est=r[5],ped=r[6],disp=Math.max(est,0)+ped;
+  const sug=disp<mn?Math.ceil((mx-disp)/pk-1e-9)*pk:0;return{pk,d,mn,mx,est,ped,sug:Math.max(sug,0),custo:p[3]}}
+function qtd(l,r){const c=r[0],v=S[l].q[c];if(S[l].x[c])return 0;return v===undefined||v===null||v===''?0:Number(v)}
+function totais(l){let n=0,v=0;for(const r of D.lojas[l]){const q=qtd(l,r);if(q>0){n++;v+=q*D.prod[r[0]][3]}}return{n,v}}
+function abas(){const n=$('#abas');n.innerHTML='';[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
+  if(k!=='c'){const s=document.createElement('span');s.className='dot'+(S[k].conf?' ok':'');s.title=S[k].conf?'conferida':'aguardando conferência';b.append(s)}
+  b.onclick=()=>{aba=k;render()};n.append(b)})}
+function render(){if(!D)return;abas();aba==='c'?rCons():rLoja(aba)}
+function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[l].map(r=>({r,c:calc(l,r)})).filter(x=>{const p=D.prod[x.r[0]];if(busca&&!(p[0]+' '+x.r[0]+' '+p[1]).toLowerCase().includes(busca))return false;
+    return filtro==='todos'||x.c.sug>0||qtd(l,x.r)>0||s.f[x.r[0]]||s.x[x.r[0]]}).sort((a,b)=>CUSTO?b.c.sug*b.c.custo-a.c.sug*a.c.custo:((b.c.sug>0)-(a.c.sug>0))||(Math.max(a.c.est,0)/(a.c.d||1e-9)-Math.max(b.c.est,0)/(b.c.d||1e-9)));
+  let h=`<div class="barra"><div class="chip"><b id="cN">${t.n}</b><span>itens preenchidos</span></div><div class="chip vl"><b id="cV">R$ ${nf(t.v)}</b><span>valor a custo médio</span></div>
+  <select id="filtro" aria-label="Filtro"><option value="sug">Só itens com sugestão</option><option value="todos">Todos os itens CCN com venda</option></select>
+  <input type="search" id="busca" placeholder="Buscar produto ou código" value="${esc(busca)}">
+  <button class="btn" id="bConf">${s.conf?'Reabrir conferência':'Marcar Loja '+l+' como conferida'}</button>
+  <button class="btn sec" id="bXls">Planilha da Loja ${l}</button><button class="btn sec" id="bImp">Arquivo de importação</button>
+  <span class="st ${s.conf?'ok':''}" id="stConf">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span></div>
+  <div class="barra"><button class="btn sec" id="bHist">${hist?'Ocultar histórico':'Mostrar histórico de venda'}</button></div>
+  <div class="tw"><table class="${hist?'':'semhist'}"><thead><tr><th class="p">Produto</th><th class="h">Sem -3</th><th class="h">Sem -2</th><th class="h">Sem -1</th><th class="h">Últ. 7 dias</th><th>Venda/dia</th><th>Estoque</th><th>Dias de estoque</th><th class="h">Em pedido</th><th class="h">Mín ${D.min}d</th><th class="h">Máx ${D.max}d</th><th>Caixa</th><th>Sugestão</th><th>Qtd do pedido</th><th>Saldo errado</th><th>Tirar do pedido</th></tr></thead><tbody>`;
+  for(const {r,c} of rows){const p=D.prod[r[0]],v=s.q[r[0]],alt=v!==undefined&&v!==''&&Number(v)!==c.sug;
+    const ex=!!s.x[r[0]],cob=c.d>0?Math.max(c.est,0)/c.d:0;h+=`<tr class="${ex?'exc':(c.sug>0||qtd(l,r)>0?'':'zero')}"><td class="p">${esc(p[0])}<small>${r[0]} · ${esc(p[1])}</small></td><td class="h">${nf(r[1])}</td><td class="h">${nf(r[2])}</td><td class="h">${nf(r[3])}</td><td class="h">${nf(r[4])}</td>
+    <td>${nf(c.d,1)}</td><td class="${c.est<0?'neg':''}">${nf(c.est)}</td><td class="${cob<D.min?'neg':''}">${nf(cob)}</td><td class="h">${c.ped?nf(c.ped):''}</td><td class="h">${nf(c.mn)}</td><td class="h">${nf(c.mx)}</td><td>${nf(c.pk)}</td><td class="sug">${c.sug>0&&!ex?`<button type="button" data-s="${r[0]}" title="Usar a sugestão">${nf(c.sug)}</button>`:nf(c.sug)}</td>
+    <td><input type="number" min="0" step="${c.pk}" id="q_${l}_${r[0]}" data-c="${r[0]}" class="${alt?'alt':''}" value="${ex||v===undefined||v===''?'':v}" ${ex?'disabled':''} aria-label="Quantidade conferida"></td>
+    <td><input type="checkbox" id="f_${l}_${r[0]}" data-f="${r[0]}" ${s.f[r[0]]?'checked':''} aria-label="Saldo errado"></td><td><button type="button" data-x="${r[0]}">${ex?'Voltar':'Excluir'}</button></td></tr>`}
+  h+=`</tbody></table></div>`;if(!rows.length)h+=`<p class="st">Nenhum item neste filtro.</p>`;
+  $('#view').innerHTML=h;$('#filtro').value=filtro;
+  $('#filtro').onchange=e=>{filtro=e.target.value;rLoja(l)};
+  $('#busca').oninput=e=>{busca=e.target.value.toLowerCase();clearTimeout(timers.b);timers.b=setTimeout(()=>{rLoja(l);const b=$('#busca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},350)};
+  $('#bConf').onclick=()=>{s.conf=s.conf?null:{por:quem(),em:Date.now()};if(!s.conf)s.aprov=null;salvar(l,true);render()};
+  $('#bHist').onclick=()=>{hist=!hist;try{localStorage.setItem('ccn_hist',hist?'1':'0')}catch(e){}rLoja(l)};
+  $('#bXls').onclick=()=>planilha(l);$('#bImp').onclick=()=>importa(l);
+  $('#view').querySelector('tbody').addEventListener('click',e=>{const d=e.target.dataset||{};if(d.s){const r=D.lojas[l].find(x=>x[0]==d.s);s.q[d.s]=calc(l,r).sug;const i=$('#q_'+l+'_'+d.s);if(i){i.value=s.q[d.s];i.classList.remove('alt')}const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v);salvar(l);return}const c=d.x;if(!c)return;if(s.x[c])delete s.x[c];else s.x[c]=1;salvar(l);rLoja(l)});
+  $('#view').querySelector('tbody').addEventListener('input',e=>{const el=e.target;if(el.dataset.c){const r=D.lojas[l].find(x=>x[0]==el.dataset.c),sg=calc(l,r).sug;
+      if(el.value===''){delete s.q[el.dataset.c];el.classList.remove('alt')}else{s.q[el.dataset.c]=Math.max(0,Number(el.value));el.classList.toggle('alt',Number(el.value)!==sg)}}
+    else if(el.dataset.f){if(el.checked)s.f[el.dataset.f]=1;else delete s.f[el.dataset.f]}
+    const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v);salvar(l)});
+}
+function linhas(l){return D.lojas[l].map(r=>({r,c:calc(l,r),q:qtd(l,r)}))}
+function importa(l){baixar(`pedido_ccn_L${l}_${D.rodada}.csv`,linhas(l).filter(x=>x.q>0).map(x=>x.r[0]+';'+x.q).join('\r\n'))}
+async function planilha(l){const s=S[l],L=linhas(l),nome=`pedido_ccn_L${l}_${D.rodada}`;
+  const cab=['Código','Produto','Fabricante','Sem -3','Sem -2','Sem -1','Últ. 7 dias','Venda/dia','Estoque','Dias de estoque','Em pedido','Mín '+D.min+'d','Máx '+D.max+'d','Caixa','Sugestão','Qtd pedido','Custo médio','Valor','Saldo errado'];
+  const lin=x=>{const p=D.prod[x.r[0]];return [x.r[0],p[0],p[1],x.r[1],x.r[2],x.r[3],x.r[4],Math.round(x.c.d*10)/10,x.c.est,x.c.d>0?Math.round(Math.max(x.c.est,0)/x.c.d):0,x.c.ped,Math.round(x.c.mn),Math.round(x.c.mx),x.c.pk,x.c.sug,x.q,p[3],Math.round(x.q*p[3]*100)/100,s.f[x.r[0]]?'Sim':'']};
+  const ped=L.filter(x=>x.q>0).sort((a,b)=>b.q*b.c.custo-a.q*a.c.custo),exc=L.filter(x=>s.x[x.r[0]]),err=L.filter(x=>s.f[x.r[0]]);
+  const info=[['Pedido CCN - Loja '+l],['Rodada',D.rodada.split('-').reverse().join('/')],['Dados do CISS até',D.ate],['Conferido por',s.conf?s.conf.por:'ainda não conferido'],['Itens no pedido',ped.length],['Valor a custo médio',Math.round(ped.reduce((t,x)=>t+x.q*x.c.custo,0)*100)/100],['Quantidades em unidade de venda']];
+  if(window.XLSX){try{const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet([cab,...ped.map(lin)]);w1['!cols']=cab.map((c,i)=>({wch:i==1?46:i==2?18:11}));
+      XLSX.utils.book_append_sheet(wb,w1,'Pedido');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...exc.map(lin)]),'Excluidos');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab,...err.map(lin)]),'Saldo errado');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),'Info');
+      const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(nome+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));return}catch(e){}}
+  baixar(nome+'.csv','\ufeff'+[cab,...ped.map(lin)].map(a=>a.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/;/g,',')).join(';')).join('\r\n'))}
+function rCons(){const ls=['1','2','3','4'];let h='<p class="st">Cada loja tem o seu pedido. A planilha vai para o comprador conferir; o arquivo de importação entra no CISS.</p>';
+  for(const l of ls){const t=totais(l),s=S[l],nx=Object.keys(s.x).length,nf_=Object.keys(s.f).length;
+    h+=`<div class="lj"><h2>Loja ${l}</h2><p><b>${t.n} itens<span class="vl"> · R$ ${nf(t.v)}</span></b><br><span class="st ${s.conf?'ok':''}">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span>
+    <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">${nx} excluídos · ${nf_} com saldo errado</span></p>
+    <button class="btn sec" data-go="${l}">Abrir</button><button class="btn sec" data-xls="${l}">Planilha</button><button class="btn sec" data-imp="${l}">Arquivo de importação</button><button class="btn" data-ap="${l}" ${s.conf||s.aprov?'':'disabled'}>${s.aprov?'Cancelar aprovação':'Aprovar (comprador)'}</button></div>`}
+  $('#view').innerHTML=h;
+  $('#view').onclick=e=>{const d=e.target.dataset||{};if(d.go){aba=d.go;$('#view').onclick=null;render()}else if(d.xls)planilha(d.xls);else if(d.imp)importa(d.imp);else if(d.ap){S[d.ap].aprov=S[d.ap].aprov?null:{por:quem(),em:Date.now()};salvar(d.ap,true);rCons()}};
+}
+$('#bCopy').onclick=()=>{navigator.clipboard.writeText($('#txt').value).then(()=>{$('#bCopy').textContent='Copiado'}).catch(()=>{$('#txt').select()})};
+function baixar(nome,txt,tipo){const u=URL.createObjectURL(txt instanceof Blob?txt:new Blob([txt],{type:tipo||'text/csv;charset=utf-8'})),e=document.createElement('a');e.href=u;e.download=nome;document.body.append(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+const ref=l=>db.doc(`rodadas/${D.rodada}/lojas/${l}`);
+function salvar(l,ja){try{localStorage.setItem(`ccn_${D.rodada}_${l}`,JSON.stringify(S[l]))}catch(e){}
+  if(!db)return;pend[l]=true;clearTimeout(timers[l]);timers[l]=setTimeout(async()=>{try{await ref(l).set({q:S[l].q,f:S[l].f,x:S[l].x,conf:S[l].conf,aprov:S[l].aprov,em:Date.now()})}catch(e){$('#semdb').hidden=false;$('#semdb').textContent='Não consegui salvar agora. Confira a conexão; sua digitação continua neste aparelho.'}pend[l]=false},ja?50:900)}
+function aplicar(l,d){if(pend[l])return;S[l]={q:{...(d.q||{})},f:{...(d.f||{})},x:{...(d.x||{})},conf:d.conf||null,aprov:d.aprov||null};
+  const a=document.activeElement;if(a&&a.id&&a.id.startsWith('q_'+l+'_'))return;if(aba===l||aba==='c')render();else abas()}
+(async()=>{try{D=await (await fetch('dados.json')).json()}catch(e){$('#view').innerHTML='<p class="aviso">Não consegui carregar os dados da rodada. Recarregue a página.</p>';return}
+  $('#sub').textContent=`Rodada de ${D.rodada.split('-').reverse().join('/')} · venda e estoque do CISS até ${D.ate} · mínimo ${D.min} dias, máximo ${D.max} dias`;
+  $('#leg').textContent=`Venda por semana em unidades (últimos 28 dias); venda por dia é a média desses 28 dias e dias de estoque é o estoque dividido por ela. Entra na sugestão o item com estoque mais pedido em aberto abaixo de ${D.min} dias de venda; a quantidade leva a ${D.max} dias, arredondada para a caixa. Só entra no pedido o item com quantidade preenchida; toque no número da sugestão para copiá-lo. Estoque negativo conta como zero e aparece em vermelho: marque "saldo errado" para contagem. "Excluir" tira o item do pedido desta rodada. `;
+  ['1','2','3','4'].forEach(l=>{try{const s=JSON.parse(localStorage.getItem(`ccn_${D.rodada}_${l}`)||'null');if(s)S[l]={q:s.q||{},f:s.f||{},x:s.x||{},conf:s.conf||null,aprov:s.aprov||null}}catch(e){}});
+  CUSTO=Object.values(D.prod).some(p=>p[3]>0);document.body.classList.toggle('semcusto',!CUSTO);render();
+  })();
+</script>
+</body>
+</html>
