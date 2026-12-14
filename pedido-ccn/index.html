@@ -124,7 +124,7 @@ function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[
     const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v);salvar(l)});
 }
 function linhas(l){return D.lojas[l].map(r=>({r,c:calc(l,r),q:qtd(l,r)}))}
-function importa(l){baixar(`pedido_ccn_L${l}_${D.rodada}.csv`,linhas(l).filter(x=>x.q>0).map(x=>x.r[0]+';'+x.q).join('\r\n'))}
+function importa(l){baixar(`pedido_ccn_L${l}_${D.rodada}.csv`,linhas(l).filter(x=>x.q>0).map(x=>[x.r[0],D.prod[x.r[0]][0].replace(/;/g,',').trim(),String(x.q).replace('.',','),(D.prod[x.r[0]][3]||0).toFixed(2).replace('.',',')].join(';')).join('\r\n'))}
 async function planilha(l){const s=S[l],L=linhas(l),nome=`pedido_ccn_L${l}_${D.rodada}`;
   const cab=['Código','Produto','Fabricante','Sem -3','Sem -2','Sem -1','Últ. 7 dias','Venda/dia','Estoque','Dias de estoque','Em pedido','Mín '+D.min+'d','Máx '+D.max+'d','Caixa','Sugestão','Qtd pedido','Custo médio','Valor','Saldo errado'];
   const lin=x=>{const p=D.prod[x.r[0]];return [x.r[0],p[0],p[1],x.r[1],x.r[2],x.r[3],x.r[4],Math.round(x.c.d*10)/10,x.c.est,x.c.d>0?Math.round(Math.max(x.c.est,0)/x.c.d):0,x.c.ped,Math.round(x.c.mn),Math.round(x.c.mx),x.c.pk,x.c.sug,x.q,p[3],Math.round(x.q*p[3]*100)/100,s.f[x.r[0]]?'Sim':'']};
