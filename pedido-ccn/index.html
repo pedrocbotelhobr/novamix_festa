@@ -57,6 +57,7 @@ td input.alt{border-color:var(--warn);background:var(--warn-bg)}
 tr.zero td{color:var(--mut)}tr.exc td.p,tr.exc td.sug{text-decoration:line-through;color:var(--mut)}
 td button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px}
 .outros{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}.outros h2{font:400 22px/1 var(--disp);margin:0 0 4px}.outros .ln{display:flex;gap:8px;margin-top:8px;align-items:center}.outros input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}.outros input[type=text]{flex:1 1 auto;min-width:0}.outros input[type=number]{width:86px;text-align:right}.outros .ln button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 9px;cursor:pointer}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}.lojabtn{background:var(--acc);color:var(--acc-ink);border-radius:12px;padding:18px 16px;text-decoration:none;display:flex;flex-direction:column;gap:3px}.lojabtn b{font:400 34px/1 var(--disp);letter-spacing:.5px}.lojabtn span{font-size:12px;opacity:.9}.volta{font-size:13px;color:var(--acc);font-weight:600}
 .lj{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.lj h2{font:400 24px/1 var(--disp);margin:0;min-width:70px}.lj p{margin:0;flex:1 1 240px}
 .st{font-size:13px;color:var(--mut)}.st.ok{color:var(--ok);font-weight:600}
 textarea{width:100%;height:160px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 ui-monospace,monospace;padding:8px}
@@ -75,12 +76,12 @@ textarea{width:100%;height:160px;background:var(--card);color:var(--ink);border:
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-let CUSTO=true,D=null,db=null,dl=null,aba='1',filtro='sug',busca='',hist=window.innerWidth>=800;
+let CUSTO=true,D=null,db=null,dl=null,aba='1',filtro='sug',busca='',fab='',HOME=false,hist=window.innerWidth>=800;
 try{const h=localStorage.getItem('ccn_hist');if(h!==null)hist=h==='1'}catch(e){}
 const S={};['1','2','3','4'].forEach(l=>S[l]={q:{},f:{},x:{},o:[],conf:null,aprov:null});
 const timers={},pend={};
-const travada=()=>(location.hash.match(/^#loja([1-4])$/)||[])[1]||null;let LOCK=travada();if(LOCK)aba=LOCK;
-window.addEventListener('hashchange',()=>{LOCK=travada();if(LOCK)aba=LOCK;render()});
+const travada=()=>(location.hash.match(/^#loja([1-4])$/)||[])[1]||null;let LOCK=travada();if(LOCK)aba=LOCK;HOME=!LOCK&&location.hash!=='#geral';
+window.addEventListener('hashchange',()=>{LOCK=travada();if(LOCK)aba=LOCK;else if(aba!=='c')aba='1';HOME=!LOCK&&location.hash!=='#geral';fab='';busca='';render();window.scrollTo(0,0)});
 try{$('#quem').value=localStorage.getItem('ccn_quem')||''}catch(e){}
 $('#quem').addEventListener('change',e=>{try{localStorage.setItem('ccn_quem',e.target.value)}catch(_){}});
 const quem=()=>($('#quem').value||'').trim()||'sem nome';
@@ -89,14 +90,19 @@ function calc(l,r){const p=D.prod[r[0]],pk=p[2]||1,tot=r[1]+r[2]+r[3]+r[4],d=tot
 function qtd(l,r){const c=r[0],v=S[l].q[c];if(S[l].x[c])return 0;return v===undefined||v===null||v===''?0:Number(v)}
 const outros=l=>(S[l].o||[]).filter(x=>(x.d||'').trim());
 function totais(l){let n=outros(l).length,v=0;for(const r of D.lojas[l]){const q=qtd(l,r);if(q>0){n++;v+=q*D.prod[r[0]][3]}}return{n,v}}
-function abas(){const n=$('#abas');n.innerHTML='';n.hidden=!!LOCK;document.querySelector('header h1').textContent=LOCK?'Pedido CCN · Loja '+LOCK:'Pedido CCN';if(LOCK)return;[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
+function abas(){const n=$('#abas');n.innerHTML='';n.hidden=!!LOCK||HOME;document.querySelector('header h1').textContent=LOCK?'Pedido CCN · Loja '+LOCK:'Pedido CCN';if(LOCK||HOME)return;[['1','Loja 1'],['2','Loja 2'],['3','Loja 3'],['4','Loja 4'],['c','Resumo por loja']].forEach(([k,t])=>{const b=document.createElement('button');b.role='tab';b.setAttribute('aria-selected',aba===k);b.textContent=t;
   if(k!=='c'){const s=document.createElement('span');s.className='dot'+(S[k].conf?' ok':'');s.title=S[k].conf?'conferida':'aguardando conferência';b.append(s)}
   b.onclick=()=>{aba=k;render()};n.append(b)})}
-function render(){if(!D)return;if(LOCK)aba=LOCK;abas();aba==='c'?rCons():rLoja(aba)}
-function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[l].map(r=>({r,c:calc(l,r)})).filter(x=>{const p=D.prod[x.r[0]];if(busca&&!(p[0]+' '+x.r[0]+' '+p[1]).toLowerCase().includes(busca))return false;
+function render(){if(!D)return;if(LOCK)aba=LOCK;abas();if(HOME)return rHome();aba==='c'?rCons():rLoja(aba)}
+function rHome(){$('#view').onclick=null;let h='<p class="st">Escolha a sua loja para fazer o pedido.</p><div class="home">';
+  for(const l of ['1','2','3','4']){const ns=D.lojas[l].filter(r=>calc(l,r).sug>0).length,t=totais(l);
+    h+=`<a class="lojabtn" href="#loja${l}"><b>Loja ${l}</b><span>${ns} itens com sugestão</span><span>${t.n?t.n+' preenchidos neste aparelho':'nenhum preenchido ainda'}</span></a>`}
+  h+='</div><p><a class="btn sec" href="#geral" style="text-decoration:none;display:inline-block">Visão do comprador: todas as lojas</a></p>';$('#view').innerHTML=h}
+function rLoja(l){$('#view').onclick=null;const fabs=[...new Set(D.lojas[l].map(r=>D.prod[r[0]][1]||'(sem fabricante)'))].sort((a,b)=>a.localeCompare(b));if(fab&&!fabs.includes(fab))fab='';const t=totais(l),s=S[l],rows=D.lojas[l].map(r=>({r,c:calc(l,r)})).filter(x=>{const p=D.prod[x.r[0]];if(busca&&!(p[0]+' '+x.r[0]+' '+p[1]).toLowerCase().includes(busca))return false;if(fab&&(p[1]||'(sem fabricante)')!==fab)return false;
     return filtro==='todos'||x.c.sug>0||qtd(l,x.r)>0||s.f[x.r[0]]||s.x[x.r[0]]}).sort((a,b)=>CUSTO?b.c.sug*b.c.custo-a.c.sug*a.c.custo:((b.c.sug>0)-(a.c.sug>0))||(Math.max(a.c.est,0)/(a.c.d||1e-9)-Math.max(b.c.est,0)/(b.c.d||1e-9)));
-  let h=`<div class="barra"><div class="chip"><b id="cN">${t.n}</b><span>itens preenchidos</span></div><div class="chip vl"><b id="cV">R$ ${nf(t.v)}</b><span>valor a custo médio</span></div>
+  let h=`<p><a class="volta" href="#inicio">← Trocar de loja</a></p><div class="barra"><div class="chip"><b id="cN">${t.n}</b><span>itens preenchidos</span></div><div class="chip vl"><b id="cV">R$ ${nf(t.v)}</b><span>valor a custo médio</span></div>
   <select id="filtro" aria-label="Filtro"><option value="sug">Só itens com sugestão</option><option value="todos">Todos os itens CCN com venda</option></select>
+  <select id="fab" aria-label="Fabricante"><option value="">Todos os fabricantes</option>${fabs.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select>
   <input type="search" id="busca" placeholder="Buscar produto ou código" value="${esc(busca)}">
   <button class="btn" id="bConf">${s.conf?'Reabrir conferência':'Marcar Loja '+l+' como conferida'}</button>
   <button class="btn sec" id="bXls">Planilha da Loja ${l}</button><button class="btn sec" id="bPdf">PDF da Loja ${l}</button><button class="btn sec" id="bImp">Arquivo de importação</button>
@@ -112,7 +118,7 @@ function rLoja(l){$('#view').onclick=null;const t=totais(l),s=S[l],rows=D.lojas[
   h+=`<div class="outros"><h2>Outros produtos</h2><p class="st">Produto que não está na lista: digite o nome e a quantidade. Sai em uma aba separada da planilha, para o comprador relacionar depois.</p><div id="oLn">`;
   (s.o||[]).forEach((x,i)=>{h+=`<div class="ln"><input type="text" id="od_${l}_${i}" data-od="${i}" value="${esc(x.d||'')}" placeholder="Nome do produto, marca e tamanho" aria-label="Produto"><input type="number" min="0" id="oq_${l}_${i}" data-oq="${i}" value="${esc(x.q??'')}" placeholder="Qtd" aria-label="Quantidade"><button type="button" data-or="${i}" aria-label="Remover">Remover</button></div>`});
   h+=`</div><p><button class="btn sec" id="bOut">Adicionar produto</button></p></div>`;
-  $('#view').innerHTML=h;$('#filtro').value=filtro;
+  $('#view').innerHTML=h;$('#filtro').value=filtro;$('#fab').value=fab;$('#fab').onchange=e=>{fab=e.target.value;rLoja(l)};
   const atual=()=>{const t=totais(l);$('#cN').textContent=t.n;$('#cV').textContent='R$ '+nf(t.v)};
   $('#bOut').onclick=()=>{s.o=s.o||[];s.o.push({d:'',q:''});salvar(l);rLoja(l);const e=$('#od_'+l+'_'+(s.o.length-1));if(e)e.focus()};
   $('#oLn').addEventListener('input',e=>{const d=e.target.dataset;if(d.od!==undefined)s.o[d.od].d=e.target.value;else if(d.oq!==undefined)s.o[d.oq].q=e.target.value;else return;atual();salvar(l)});
@@ -151,7 +157,7 @@ function pdf(l){const s=S[l],L=linhas(l).filter(x=>x.q>0).sort((a,b)=>D.prod[a.r
     if(out.length)doc.autoTable({startY:doc.lastAutoTable.finalY+6,margin:{left:12,right:12},head:[['Outros produtos (digitados pela loja, sem código)','Qtd']],body:out.map(x=>[x.d.trim(),x.q===''||x.q==null?'':String(x.q)]),styles:{fontSize:8,cellPadding:1.2},headStyles:{fillColor:[180,83,9]},columnStyles:{1:{halign:'right',cellWidth:22}}});
     baixar(nome,doc.output('blob'),'application/pdf')}catch(e){avisar('Não consegui gerar o PDF. Use a planilha da loja.')}}
 function avisar(t){const a=$('#semdb');a.hidden=false;a.textContent=t;a.scrollIntoView({block:'center'})}
-function rCons(){const ls=['1','2','3','4'];let h='<p class="st">Cada loja tem o seu pedido. A planilha vai para o comprador conferir; o arquivo de importação entra no CISS.</p>';
+function rCons(){const ls=['1','2','3','4'];let h='<p><a class="volta" href="#inicio">← Página inicial</a></p><p class="st">Cada loja tem o seu pedido. A planilha vai para o comprador conferir; o arquivo de importação entra no CISS.</p>';
   for(const l of ls){const t=totais(l),s=S[l],nx=Object.keys(s.x).length,nf_=Object.keys(s.f).length;
     h+=`<div class="lj"><h2>Loja ${l}</h2><p><b>${t.n} itens<span class="vl"> · R$ ${nf(t.v)}</span></b><br><span class="st ${s.conf?'ok':''}">${s.conf?'Conferida por '+esc(s.conf.por)+' em '+new Date(s.conf.em).toLocaleString('pt-BR'):'Aguardando conferência do supervisor'}</span>
     <br><span class="st ${s.aprov?'ok':''}">${s.aprov?'Aprovada pelo comprador '+esc(s.aprov.por)+' em '+new Date(s.aprov.em).toLocaleString('pt-BR'):'Aguardando o comprador'}</span><br><span class="st">Link do supervisor: <a href="#loja${l}">abrir só a Loja ${l}</a> · ${outros(l).length} outros produtos · ${nx} excluídos · ${nf_} com saldo errado</span></p>
