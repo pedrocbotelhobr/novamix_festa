@@ -61,6 +61,11 @@ background:#fff;border-radius:22px;padding:20px}
 .gd table.it td.a{min-width:200px;text-align:left}
 .gd table.it td.neg{color:var(--color-bad)}
 .gd table.it tr.grp td{text-align:left;background:var(--color-bg);font-weight:var(--cds-font-weight-medium);padding-top:14px}
+.gd button.det{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;white-space:nowrap}
+.gd button.det:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.gd table.it tr.dtl>td{text-align:left;background:var(--color-bg);padding:10px 12px}
+.gd table.mini{width:auto;min-width:min(100%,520px);margin-bottom:6px}
+.gd table.mini td,.gd table.mini th{border-bottom:1px solid var(--color-border-line)}
 .gd .tag{display:inline-block;border-radius:999px;padding:1px 8px;border:1px solid var(--color-border-line);white-space:nowrap}
 .gd .tag.s1{color:var(--color-bad);border-color:var(--color-bad)} .gd .tag.s2,.gd .tag.s3,.gd .tag.s4{color:var(--color-warn);border-color:var(--color-warn)} .gd .tag.s5{color:var(--color-ok);border-color:var(--color-ok)}
 .gd .sub{display:block;color:var(--color-fg-muted);font-weight:400}
@@ -129,7 +134,7 @@ background:#fff;border-radius:22px;padding:20px}
 
   <section class="card" id="tabela-itens">
     <h2>Item a item: giro, estoque e o que fazer</h2>
-    <p class="nota">Venda/dia em dias úteis. A barra mostra a venda de cada dia de 01 a 17/12. Saldo em 24/12 = estoque de hoje, mais pedido pendente, menos a demanda projetada.</p>
+    <p class="nota">Venda/dia em dias úteis. A barra mostra a venda de cada dia de 01 a 17/12. O botão Ver lojas abre o detalhe do item em cada loja. Saldo em 24/12 = estoque de hoje, mais pedido pendente, menos a demanda projetada.</p>
     <div class="tw">
       <table class="it" data-source="itens" data-row-key="cod">
         <thead><tr>
@@ -144,6 +149,7 @@ background:#fff;border-radius:22px;padding:20px}
           <th data-field="saldo_24_com_pedido">Saldo<br>em 24/12</th>
           <th class="l" data-field="situacao">Situação</th>
           <th class="l" data-field="acao">Ação</th>
+          <th class="l">Por loja</th>
         </tr></thead>
         <tbody data-draw="linhas"></tbody>
       </table>
@@ -214,6 +220,31 @@ function spark(r) {
   return svg.node();
 }
 
+const ABERTOS = new Set();
+const LOJAS = { 1: 'Loja 1 · Prado', 2: 'Loja 2 · Centro', 3: 'Loja 3 · Olaria', 4: 'Loja 4 · Teresópolis' };
+function detalhe(r) {
+  const tr = document.createElement('tr'); tr.className = 'dtl';
+  const td = document.createElement('td'); td.colSpan = 12; tr.append(td);
+  const g = dash.data('lojas'), x = g.status === 'ok' ? g.data.find((q) => String(q.cod) === String(r.cod)) : null;
+  if (!x) { td.textContent = g.status === 'error' ? 'Não foi possível carregar o detalhe por loja.' : '—'; return tr; }
+  const piorLoja = d3.least([1, 2, 3, 4], (n) => +x['saldo_l' + n]);
+  const t = document.createElement('table'); t.className = 'it mini'; t.setAttribute('data-source', 'lojas');
+  const h = document.createElement('tr');
+  ['Loja', 'Venda/dia em dez.', 'Estoque hoje', 'Pedido pendente', 'Demanda até 24/12', 'Saldo em 24/12'].forEach((txt, i) => { const th = document.createElement('th'); if (!i) th.className = 'l'; th.textContent = txt; h.append(th); });
+  t.append(h);
+  [1, 2, 3, 4].forEach((n) => {
+    const l = document.createElement('tr'), s = +x['saldo_l' + n];
+    const c = (txt, cls) => { const d = document.createElement('td'); if (cls) d.className = cls; d.textContent = txt; l.append(d); };
+    c(LOJAS[n] + (s < -0.5 && n === piorLoja ? ' · maior necessidade' : ''), 'l' + (s < -0.5 && n === piorLoja ? ' neg' : ''));
+    c(fmt1(+x['venda_dia_l' + n])); c(fmt(+x['estoque_l' + n])); c(fmt(+x['pendente_l' + n])); c(fmt(+x['demanda_l' + n])); c(fmt(s), s < -0.5 ? 'neg' : '');
+    t.append(l);
+  });
+  td.append(t);
+  const p = document.createElement('p'); p.className = 'nota';
+  p.textContent = (x.transferir ? 'Transferir: ' + x.transferir + '. ' : 'Sem transferência sugerida. ') + (x.comprar ? 'Comprar: ' + x.comprar + '.' : (+x.lojas_em_falta > 0 ? 'A rede cobre a falta sem compra.' : 'Nenhuma loja com falta até 24/12.'));
+  td.append(p);
+  return tr;
+}
 function filtrados() {
   const g = dash.data('itens'), s = sel();
   if (g.status !== 'ok') return { g, rows: [] };
@@ -228,7 +259,7 @@ dash.draw('linhas', (tb) => {
     const grupo = rows.filter((r) => r.situacao === sit);
     if (!grupo.length) return;
     const tr = document.createElement('tr'); tr.className = 'grp';
-    const td = document.createElement('td'); td.colSpan = 11; td.textContent = sit + ' · ' + grupo.length + (grupo.length === 1 ? ' item' : ' itens'); tr.append(td); tb.append(tr);
+    const td = document.createElement('td'); td.colSpan = 12; td.textContent = sit + ' · ' + grupo.length + (grupo.length === 1 ? ' item' : ' itens'); tr.append(td); tb.append(tr);
     grupo.forEach((r) => {
       const l = document.createElement('tr'); l.dataset.key = String(r.cod);
       const c = (txt, cls) => { const x = document.createElement('td'); if (cls) x.className = cls; x.textContent = txt; l.append(x); return x; };
@@ -241,7 +272,13 @@ dash.draw('linhas', (tb) => {
       c(fmt(+r.saldo_24_com_pedido), +r.saldo_24_com_pedido < 0 ? 'neg' : '');
       const st = document.createElement('td'); st.className = 'l'; const tag = document.createElement('span'); tag.className = 'tag s' + (k + 1); tag.textContent = r.situacao; st.append(tag); l.append(st);
       c(r.acao, 'a');
+      const aberto = ABERTOS.has(String(r.cod));
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'det'; bt.textContent = aberto ? 'Fechar' : 'Ver lojas';
+      bt.setAttribute('aria-expanded', String(aberto)); bt.setAttribute('aria-label', (aberto ? 'Fechar' : 'Ver') + ' detalhe por loja de ' + r.produto);
+      bt.addEventListener('click', () => { const k = String(r.cod); if (ABERTOS.has(k)) ABERTOS.delete(k); else ABERTOS.add(k); dash.draw('linhas'); });
+      const tdb = document.createElement('td'); tdb.className = 'l'; tdb.append(bt); l.append(tdb);
       tb.append(l);
+      if (aberto) tb.append(detalhe(r));
     });
   });
 });
